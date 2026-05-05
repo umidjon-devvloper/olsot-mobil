@@ -1,0 +1,213 @@
+export default {
+  // Common
+  common: {
+    appName: 'Marketplace',
+    loading: 'Yuklanmoqda...',
+    error: 'Xatolik yuz berdi',
+    retry: 'Qayta urinish',
+    cancel: 'Bekor qilish',
+    confirm: 'Tasdiqlash',
+    save: 'Saqlash',
+    delete: 'O\'chirish',
+    edit: 'Tahrirlash',
+    search: 'Qidirish',
+    next: 'Keyingi',
+    previous: 'Oldingi',
+    skip: 'O\'tkazib yuborish',
+    done: 'Tayyor',
+    continue: 'Davom etish',
+    back: 'Orqaga',
+    seeAll: 'Hammasini ko\'rish',
+    notFound: 'Topilmadi',
+    empty: 'Bo\'sh',
+    yes: 'Ha',
+    no: 'Yo\'q',
+    ok: 'OK',
+    success: 'Muvaffaqiyatli',
+    sum: 'so\'m',
+  },
+
+  // Onboarding
+  onboarding: {
+    skip: 'O\'tkazib yuborish',
+    next: 'Keyingi',
+    getStarted: 'Boshlash',
+    slide1: {
+      title: 'Eng yaxshi telefonlar',
+      subtitle: 'Yangi va asl mahsulotlarni qulay narxlarda toping',
+    },
+    slide2: {
+      title: 'AI yordamchi',
+      subtitle: 'Sizga eng mos mahsulotni topishda yordam beradi',
+    },
+    slide3: {
+      title: 'Tezkor xarid',
+      subtitle: 'Sevimlilarni saqlang, yangiliklardan xabardor bo\'ling',
+    },
+  },
+
+  // Auth
+  auth: {
+    welcome: 'Xush kelibsiz',
+    welcomeBack: 'Qaytib kelganingizdan xursandmiz',
+    loginTitle: 'Hisobingizga kiring',
+    loginSubtitle: 'Davom etish uchun ma\'lumotlaringizni kiriting',
+    registerTitle: 'Ro\'yxatdan o\'tish',
+    registerSubtitle: 'Yangi hisob yarating',
+    phone: 'Telefon raqam',
+    phonePlaceholder: '+998 90 123 45 67',
+    password: 'Parol',
+    passwordPlaceholder: 'Kamida 6 ta belgi',
+    name: 'Ism',
+    namePlaceholder: 'Ismingizni kiriting',
+    confirmPassword: 'Parolni tasdiqlang',
+    forgotPassword: 'Parolni unutdingizmi?',
+    login: 'Kirish',
+    register: 'Ro\'yxatdan o\'tish',
+    noAccount: 'Hisobingiz yo\'qmi?',
+    haveAccount: 'Hisobingiz bormi?',
+    signUp: 'Ro\'yxatdan o\'ting',
+    signIn: 'Kiring',
+    or: 'yoki',
+    invalidPhone: 'Telefon raqam noto\'g\'ri',
+    invalidPassword: 'Parol kamida 6 ta belgi bo\'lishi kerak',
+    passwordsDontMatch: 'Parollar mos kelmadi',
+    loginError: 'Telefon raqam yoki parol noto\'g\'ri',
+    registerSuccess: 'Muvaffaqiyatli ro\'yxatdan o\'tildi',
+    logout: 'Chiqish',
+    logoutConfirm: 'Chiqishni tasdiqlaysizmi?',
+  },
+
+  // Tabs
+  tabs: {
+    home: 'Asosiy',
+    categories: 'Kategoriyalar',
+    favorites: 'Sevimlilar',
+    profile: 'Profil',
+    ai: 'AI Yordamchi',
+    notifications: 'Bildirishnomalar',
+  },
+
+  // Home
+  home: {
+    greeting: 'Salom',
+    searchPlaceholder: 'Telefon, brand qidiring...',
+    categories: 'Kategoriyalar',
+    featured: 'Tavsiya etiladi',
+    newArrivals: 'Yangi mahsulotlar',
+    popular: 'Mashhur',
+    discount: 'Chegirma',
+  },
+
+  // Product
+  product: {
+    new: 'Yangi',
+    used: 'Ishlatilgan',
+    refurbished: 'Qayta tiklangan',
+    inStock: 'Mavjud',
+    outOfStock: 'Mavjud emas',
+    description: 'Tavsif',
+    specifications: 'Xususiyatlar',
+    similar: 'O\'xshash mahsulotlar',
+    addToFavorites: 'Sevimlilarga qo\'shish',
+    removeFromFavorites: 'Sevimlilardan olish',
+    share: 'Ulashish',
+    contactSeller: 'Sotuvchi bilan bog\'lanish',
+    viewMore: 'Batafsil',
+    discount: 'Chegirma',
+  },
+
+  // Categories
+  categories: {
+    title: 'Kategoriyalar',
+    products: 'mahsulot',
+    noProducts: 'Bu kategoriyada mahsulot yo\'q',
+    filter: 'Filtr',
+    sort: 'Saralash',
+    sortNewest: 'Eng yangi',
+    sortPriceAsc: 'Narx: arzonidan',
+    sortPriceDesc: 'Narx: qimmatidan',
+    sortPopular: 'Mashhurligi bo\'yicha',
+    priceRange: 'Narx oralig\'i',
+    minPrice: 'Eng kam',
+    maxPrice: 'Eng ko\'p',
+    brand: 'Brend',
+    condition: 'Holati',
+    apply: 'Qo\'llash',
+    reset: 'Tozalash',
+  },
+
+  // Favorites
+  favorites: {
+    title: 'Sevimlilar',
+    empty: 'Sevimlilar bo\'sh',
+    emptyDesc: 'Yoqqan mahsulotlarni shu yerda saqlang',
+    explore: 'Mahsulotlarni ko\'rish',
+    clearAll: 'Hammasini tozalash',
+    clearConfirm: 'Hamma sevimlilarni o\'chirishni tasdiqlaysizmi?',
+  },
+
+  // Profile
+  profile: {
+    title: 'Profil',
+    guestTitle: 'Xush kelibsiz!',
+    guestSubtitle: 'Barcha imkoniyatlardan foydalanish uchun tizimga kiring',
+    loginButton: 'Kirish',
+    registerButton: 'Ro\'yxatdan o\'tish',
+    editProfile: 'Profilni tahrirlash',
+    settings: 'Sozlamalar',
+    language: 'Til',
+    theme: 'Mavzu',
+    themeLight: 'Yorug\'',
+    themeDark: 'Qorong\'i',
+    themeSystem: 'Tizim',
+    notifications: 'Bildirishnomalar',
+    notificationsNewProducts: 'Yangi mahsulotlar',
+    notificationsPromotions: 'Aksiyalar',
+    notificationsAdmin: 'Admin xabarlari',
+    changePassword: 'Parolni o\'zgartirish',
+    currentPassword: 'Joriy parol',
+    newPassword: 'Yangi parol',
+    about: 'Ilova haqida',
+    version: 'Versiya',
+    terms: 'Foydalanish shartlari',
+    privacy: 'Maxfiylik siyosati',
+    support: 'Qo\'llab-quvvatlash',
+    deleteAccount: 'Hisobni o\'chirish',
+    deleteAccountConfirm: 'Hisobingizni o\'chirishni tasdiqlaysizmi? Bu amal qaytarilmaydi.',
+  },
+
+  // AI
+  ai: {
+    title: 'AI Yordamchi',
+    placeholder: 'Savolingizni yozing...',
+    welcome: 'Salom! Sizga qanday yordam bera olaman?',
+    welcomeDesc: 'Telefon tanlash, narxlarni solishtirish yoki maslahat olish uchun savollaringizni yozing',
+    suggestions: [
+      '5 mln so\'mga eng yaxshi telefon',
+      'O\'yin uchun telefon tavsiya qiling',
+      'iPhone va Samsung qiyosi',
+      'Eng yaxshi simsiz naushniklar',
+    ],
+    typing: 'AI yozyapti...',
+    error: 'AI yordamchi vaqtincha ishlamayapti',
+  },
+
+  // Notifications
+  notifications: {
+    title: 'Bildirishnomalar',
+    empty: 'Bildirishnomalar yo\'q',
+    emptyDesc: 'Yangi bildirishnomalar kelganda bu yerda ko\'rinadi',
+  },
+
+  // Errors
+  errors: {
+    network: 'Internet aloqasi yo\'q',
+    server: 'Server xatosi',
+    notFound: 'Topilmadi',
+    unauthorized: 'Avtorizatsiya kerak',
+    forbidden: 'Ruxsat yo\'q',
+    validation: 'Ma\'lumotlar noto\'g\'ri',
+    unknown: 'Noma\'lum xatolik',
+  },
+};
