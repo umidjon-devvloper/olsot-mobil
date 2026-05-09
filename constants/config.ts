@@ -10,24 +10,27 @@ export const Config = {
   //   - iOS simulator: http://localhost:5000/api
   //   - Real device: http://YOUR_IP:5000/api
   //   - Internet: https://your-domain.com/api
-  API_URL: process.env.EXPO_PUBLIC_API_URL || 'http://172.20.10.3:5000/api',
+  API_URL:
+    process.env.EXPO_PUBLIC_API_URL ||
+    "https://backend-production-5568.up.railway.app/api",
 
   // Storage keys
   STORAGE: {
-    TOKEN: '@auth_token',
-    USER: '@auth_user',
-    LANGUAGE: '@app_language',
-    THEME: '@app_theme',
-    ONBOARDING: '@onboarding_completed',
-    PUSH_TOKEN: '@push_token',
+    TOKEN: "@auth_token",
+    USER: "@auth_user",
+    LANGUAGE: "@app_language",
+    THEME: "@app_theme",
+    ONBOARDING: "@onboarding_completed",
+    PUSH_TOKEN: "@push_token",
   },
 
   // Pagination
   PAGE_SIZE: 20,
 
   // Image
-  IMAGE_PLACEHOLDER: 'https://via.placeholder.com/400x400/1C1C24/FFFFFF?text=No+Image',
+  IMAGE_PLACEHOLDER:
+    "https://via.placeholder.com/400x400/1C1C24/FFFFFF?text=No+Image",
 
   // Currency
-  DEFAULT_CURRENCY: 'UZS',
+  DEFAULT_CURRENCY: "UZS",
 };

@@ -5,11 +5,14 @@ import { authApi } from '../services/authApi';
 import { User } from '../services/types';
 import { setupPushNotifications } from '../services/notifications';
 
+export type BlockReason = 'inactive' | 'blocked' | null;
+
 interface AuthState {
   user: User | null;
   token: string | null;
   isLoading: boolean;
   isInitialized: boolean;
+  blockReason: BlockReason;
 
   // Actions
   initialize: () => Promise<void>;
@@ -18,6 +21,7 @@ interface AuthState {
   logout: () => Promise<void>;
   updateUser: (user: Partial<User>) => void;
   refreshUser: () => Promise<void>;
+  setBlockReason: (reason: BlockReason) => void;
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -25,6 +29,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   token: null,
   isLoading: false,
   isInitialized: false,
+  blockReason: null,
 
   /**
    * Ilova ochilganda token va user'ni storage'dan yuklash
@@ -93,7 +98,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: async () => {
     await AsyncStorage.multiRemove([Config.STORAGE.TOKEN, Config.STORAGE.USER]);
-    set({ user: null, token: null });
+    set({ user: null, token: null, blockReason: null });
   },
 
   updateUser: (updates) => {
@@ -112,5 +117,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } catch (e) {
       // ignore
     }
+  },
+
+  setBlockReason: (reason) => {
+    set({ blockReason: reason });
   },
 }));

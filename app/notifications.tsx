@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -6,18 +6,18 @@ import {
   FlatList,
   Pressable,
   RefreshControl,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
-import { Bell, Package, Megaphone, MessageSquare } from 'lucide-react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
+import { Bell, Package, Megaphone, MessageSquare } from "lucide-react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 
-import { useTheme } from '../hooks/useTheme';
-import { notificationApi } from '../services/marketplaceApi';
-import { Loader } from '../components/ui/Loader';
-import { EmptyState } from '../components/ui/EmptyState';
-import { Spacing, FontSize, FontWeight, Radius } from '../constants/theme';
+import { useTheme } from "../hooks/useTheme";
+import { notificationApi } from "../services/marketplaceApi";
+import { Loader } from "../components/ui/Loader";
+import { EmptyState } from "../components/ui/EmptyState";
+import { Spacing, FontSize, FontWeight, Radius } from "../constants/theme";
 
 export default function NotificationsScreen() {
   const { colors } = useTheme();
@@ -25,7 +25,7 @@ export default function NotificationsScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ['notifications'],
+    queryKey: ["notifications"],
     queryFn: () => notificationApi.getNotifications(),
   });
 
@@ -39,11 +39,11 @@ export default function NotificationsScreen() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'new_product':
+      case "new_product":
         return <Package size={20} color={colors.primary} />;
-      case 'promotion':
+      case "promotion":
         return <Megaphone size={20} color={colors.warning} />;
-      case 'admin_message':
+      case "admin_message":
         return <MessageSquare size={20} color={colors.info} />;
       default:
         return <Bell size={20} color={colors.text} />;
@@ -61,14 +61,22 @@ export default function NotificationsScreen() {
           },
         ]}
       >
-        <View style={[styles.iconContainer, { backgroundColor: colors.background }]}>
+        <View
+          style={[styles.iconContainer, { backgroundColor: colors.background }]}
+        >
           {getIcon(item.type)}
         </View>
         <View style={styles.content}>
-          <Text style={[styles.notificationTitle, { color: colors.text }]} numberOfLines={2}>
+          <Text
+            style={[styles.notificationTitle, { color: colors.text }]}
+            numberOfLines={2}
+          >
             {item.title?.uz || item.title}
           </Text>
-          <Text style={[styles.notificationBody, { color: colors.textSecondary }]} numberOfLines={3}>
+          <Text
+            style={[styles.notificationBody, { color: colors.textSecondary }]}
+            numberOfLines={3}
+          >
             {item.body?.uz || item.body}
           </Text>
           {item.sentAt && (
@@ -83,13 +91,13 @@ export default function NotificationsScreen() {
 
   return (
     <SafeAreaView
-      edges={['top']}
+      edges={["top"]}
       style={[styles.container, { backgroundColor: colors.background }]}
     >
       {/* Header */}
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>
-          {t('notifications.title')}
+          {t("notifications.title")}
         </Text>
       </View>
 
@@ -98,8 +106,8 @@ export default function NotificationsScreen() {
       ) : notifications.length === 0 ? (
         <EmptyState
           icon={<Bell size={40} color={colors.textMuted} />}
-          title={t('notifications.empty')}
-          description={t('notifications.emptyDesc')}
+          title={t("notifications.empty")}
+          description={t("notifications.emptyDesc")}
         />
       ) : (
         <FlatList
@@ -129,7 +137,7 @@ const styles = StyleSheet.create({
     paddingBottom: Spacing.lg,
   },
   title: {
-    fontSize: FontSize['3xl'],
+    fontSize: FontSize["3xl"],
     fontWeight: FontWeight.heavy,
     letterSpacing: -0.7,
   },
@@ -139,7 +147,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   notificationCard: {
-    flexDirection: 'row',
+    flexDirection: "row",
     padding: Spacing.lg,
     borderRadius: Radius.xl,
     borderWidth: 1,
@@ -149,8 +157,8 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: Radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     flexShrink: 0,
   },
   content: {

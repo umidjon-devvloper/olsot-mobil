@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from "react";
 import {
   View,
   Text,
@@ -10,23 +10,23 @@ import {
   Platform,
   ActivityIndicator,
   Keyboard,
-} from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
-import { useRouter } from 'expo-router';
-import Animated, {
-  FadeIn,
-  FadeInUp,
-} from 'react-native-reanimated';
-import { Sparkles, Send, ChevronRight, ArrowLeft } from 'lucide-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+} from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
+import Animated, { FadeIn, FadeInUp } from "react-native-reanimated";
+import { Sparkles, Send, ChevronRight, ArrowLeft } from "lucide-react-native";
+import { LinearGradient } from "expo-linear-gradient";
 
-import { useTheme } from '../hooks/useTheme';
-import { useML } from '../hooks/useML';
-import { aiApi } from '../services/marketplaceApi';
-import { Product, AIMessage } from '../services/types';
-import { Spacing, FontSize, FontWeight, Radius } from '../constants/theme';
-import { formatPrice } from '../utils/format';
+import { useTheme } from "../hooks/useTheme";
+import { useML } from "../hooks/useML";
+import { aiApi } from "../services/marketplaceApi";
+import { Product, AIMessage } from "../services/types";
+import { Spacing, FontSize, FontWeight, Radius } from "../constants/theme";
+import { formatPrice } from "../utils/format";
 
 export default function AIScreen() {
   const { colors } = useTheme();
@@ -38,16 +38,16 @@ export default function AIScreen() {
   const insets = useSafeAreaInsets();
 
   const [messages, setMessages] = useState<AIMessage[]>([]);
-  const [input, setInput] = useState('');
+  const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   useEffect(() => {
-    const showListener = Keyboard.addListener('keyboardDidShow', () => {
+    const showListener = Keyboard.addListener("keyboardDidShow", () => {
       setIsKeyboardVisible(true);
       scrollToBottom();
     });
-    const hideListener = Keyboard.addListener('keyboardDidHide', () => {
+    const hideListener = Keyboard.addListener("keyboardDidHide", () => {
       setIsKeyboardVisible(false);
     });
 
@@ -68,12 +68,12 @@ export default function AIScreen() {
     if (!message || loading) return;
 
     const userMessage: AIMessage = {
-      role: 'user',
+      role: "user",
       content: message,
       timestamp: Date.now(),
     };
     setMessages((prev) => [...prev, userMessage]);
-    setInput('');
+    setInput("");
     setLoading(true);
 
     scrollToBottom();
@@ -87,7 +87,7 @@ export default function AIScreen() {
       const response = await aiApi.ask(message, history);
 
       const assistantMessage: AIMessage = {
-        role: 'assistant',
+        role: "assistant",
         content: response.message,
         recommendedProducts: response.recommendedProducts,
         timestamp: Date.now(),
@@ -98,8 +98,8 @@ export default function AIScreen() {
       setMessages((prev) => [
         ...prev,
         {
-          role: 'assistant',
-          content: error.message || t('ai.error'),
+          role: "assistant",
+          content: error.message || t("ai.error"),
           timestamp: Date.now(),
         },
       ]);
@@ -110,12 +110,12 @@ export default function AIScreen() {
   };
 
   const isEmpty = messages.length === 0;
-  const suggestions = t('ai.suggestions', { returnObjects: true }) as string[];
+  const suggestions = t("ai.suggestions", { returnObjects: true }) as string[];
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {/* Header with SafeArea */}
-      <SafeAreaView edges={['top']} style={styles.headerSafeArea}>
+      <SafeAreaView edges={["top"]} style={styles.headerSafeArea}>
         <View style={[styles.header, { backgroundColor: colors.background }]}>
           <Pressable
             onPress={() => router.back()}
@@ -124,11 +124,11 @@ export default function AIScreen() {
           >
             <ArrowLeft size={20} color={colors.text} />
           </Pressable>
-          
+
           <View style={styles.headerCenter}>
             <View style={styles.iconWrapper}>
               <LinearGradient
-                colors={['#6366F1', '#8B5CF6', '#EC4899']}
+                colors={["#6366F1", "#8B5CF6", "#EC4899"]}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={styles.iconGradient}
@@ -137,7 +137,7 @@ export default function AIScreen() {
               </LinearGradient>
             </View>
             <Text style={[styles.title, { color: colors.text }]}>
-              {t('ai.title')}
+              {t("ai.title")}
             </Text>
           </View>
 
@@ -147,8 +147,8 @@ export default function AIScreen() {
 
       {/* Main Content */}
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
         style={styles.keyboardView}
       >
         <ScrollView
@@ -156,7 +156,11 @@ export default function AIScreen() {
           contentContainerStyle={[
             styles.messagesContent,
             isEmpty && styles.messagesContentEmpty,
-            { paddingBottom: isKeyboardVisible ? Spacing.lg : insets.bottom + 90 },
+            {
+              paddingBottom: isKeyboardVisible
+                ? Spacing.lg
+                : insets.bottom + 90,
+            },
           ]}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
@@ -166,7 +170,7 @@ export default function AIScreen() {
             <Animated.View entering={FadeIn} style={styles.welcomeContainer}>
               <View style={styles.welcomeIconWrap}>
                 <LinearGradient
-                  colors={['#6366F1', '#8B5CF6', '#EC4899']}
+                  colors={["#6366F1", "#8B5CF6", "#EC4899"]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.welcomeIcon}
@@ -176,10 +180,12 @@ export default function AIScreen() {
               </View>
 
               <Text style={[styles.welcomeTitle, { color: colors.text }]}>
-                {t('ai.welcome')}
+                {t("ai.welcome")}
               </Text>
-              <Text style={[styles.welcomeDesc, { color: colors.textSecondary }]}>
-                {t('ai.welcomeDesc')}
+              <Text
+                style={[styles.welcomeDesc, { color: colors.textSecondary }]}
+              >
+                {t("ai.welcomeDesc")}
               </Text>
 
               {/* Suggestions */}
@@ -235,8 +241,13 @@ export default function AIScreen() {
                     ]}
                   >
                     <ActivityIndicator size="small" color={colors.primary} />
-                    <Text style={[styles.typingText, { color: colors.textSecondary }]}>
-                      {t('ai.typing')}
+                    <Text
+                      style={[
+                        styles.typingText,
+                        { color: colors.textSecondary },
+                      ]}
+                    >
+                      {t("ai.typing")}
                     </Text>
                   </View>
                 </Animated.View>
@@ -260,7 +271,7 @@ export default function AIScreen() {
             ref={inputRef}
             value={input}
             onChangeText={setInput}
-            placeholder={t('ai.placeholder')}
+            placeholder={t("ai.placeholder")}
             placeholderTextColor={colors.textMuted}
             style={styles.input}
             multiline
@@ -274,7 +285,9 @@ export default function AIScreen() {
             style={[
               styles.sendBtn,
               {
-                backgroundColor: input.trim() ? colors.primary : colors.surfaceMuted,
+                backgroundColor: input.trim()
+                  ? colors.primary
+                  : colors.surfaceMuted,
                 opacity: loading ? 0.5 : 1,
               },
             ]}
@@ -284,7 +297,7 @@ export default function AIScreen() {
             ) : (
               <Send
                 size={20}
-                color={input.trim() ? '#FFFFFF' : colors.textMuted}
+                color={input.trim() ? "#FFFFFF" : colors.textMuted}
               />
             )}
           </Pressable>
@@ -300,7 +313,7 @@ const MessageBubble: React.FC<{
   getText: any;
   onProductPress: (id: string) => void;
 }> = ({ message, colors, getText, onProductPress }) => {
-  const isUser = message.role === 'user';
+  const isUser = message.role === "user";
 
   return (
     <Animated.View
@@ -315,13 +328,17 @@ const MessageBubble: React.FC<{
           styles.messageBubble,
           isUser
             ? { backgroundColor: colors.primary }
-            : { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1 },
+            : {
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+                borderWidth: 1,
+              },
         ]}
       >
         <Text
           style={[
             styles.messageText,
-            { color: isUser ? '#FFFFFF' : colors.text },
+            { color: isUser ? "#FFFFFF" : colors.text },
           ]}
         >
           {message.content}
@@ -339,7 +356,10 @@ const MessageBubble: React.FC<{
                 onPress={() => onProductPress(product._id)}
                 style={[
                   styles.recommendCard,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  },
                 ]}
               >
                 <Text
@@ -355,7 +375,9 @@ const MessageBubble: React.FC<{
                   {getText(product.title)}
                 </Text>
                 <View style={styles.recommendPriceRow}>
-                  <Text style={[styles.recommendPrice, { color: colors.primary }]}>
+                  <Text
+                    style={[styles.recommendPrice, { color: colors.primary }]}
+                  >
                     {formatPrice(product.discountPrice || product.price)} so'm
                   </Text>
                   <ChevronRight size={16} color={colors.primary} />
@@ -371,12 +393,12 @@ const MessageBubble: React.FC<{
 const styles = StyleSheet.create({
   container: { flex: 1 },
   headerSafeArea: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.sm,
     paddingBottom: Spacing.md,
@@ -385,26 +407,26 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: Radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   headerCenter: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: Spacing.md,
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   iconWrapper: {
     borderRadius: Radius.lg,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   iconGradient: {
     width: 36,
     height: 36,
     borderRadius: Radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     fontSize: FontSize.xl,
@@ -423,9 +445,9 @@ const styles = StyleSheet.create({
   },
   welcomeContainer: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: Spacing['2xl'],
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: Spacing["2xl"],
   },
   welcomeIconWrap: {
     marginBottom: Spacing.xl,
@@ -433,32 +455,32 @@ const styles = StyleSheet.create({
   welcomeIcon: {
     width: 80,
     height: 80,
-    borderRadius: Radius['2xl'],
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: Radius["2xl"],
+    alignItems: "center",
+    justifyContent: "center",
   },
   welcomeTitle: {
-    fontSize: FontSize['2xl'],
+    fontSize: FontSize["2xl"],
     fontWeight: FontWeight.heavy,
-    textAlign: 'center',
+    textAlign: "center",
     letterSpacing: -0.5,
     marginBottom: Spacing.sm,
   },
   welcomeDesc: {
     fontSize: FontSize.md,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: 22,
     maxWidth: 300,
-    marginBottom: Spacing['2xl'],
+    marginBottom: Spacing["2xl"],
   },
   suggestions: {
-    width: '100%',
+    width: "100%",
     gap: Spacing.sm,
   },
   suggestionChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     padding: Spacing.lg,
     borderRadius: Radius.lg,
     borderWidth: 1,
@@ -472,13 +494,13 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
   },
   userMessageWrapper: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
   },
   assistantMessageWrapper: {
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
   },
   messageBubble: {
-    maxWidth: '85%',
+    maxWidth: "85%",
     padding: Spacing.md,
     borderRadius: Radius.lg,
   },
@@ -489,7 +511,7 @@ const styles = StyleSheet.create({
   recommendations: {
     marginTop: Spacing.sm,
     gap: Spacing.sm,
-    width: '100%',
+    width: "100%",
   },
   recommendCard: {
     padding: Spacing.md,
@@ -501,16 +523,16 @@ const styles = StyleSheet.create({
     fontSize: FontSize.xs,
     fontWeight: FontWeight.bold,
     letterSpacing: 0.5,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   recommendTitle: {
     fontSize: FontSize.sm,
     fontWeight: FontWeight.semibold,
   },
   recommendPriceRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginTop: 4,
   },
   recommendPrice: {
@@ -518,12 +540,12 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.bold,
   },
   typingIndicator: {
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     marginBottom: Spacing.md,
   },
   typingBubble: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: Spacing.sm,
     padding: Spacing.md,
     borderRadius: Radius.lg,
@@ -532,8 +554,8 @@ const styles = StyleSheet.create({
     fontSize: FontSize.sm,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
+    flexDirection: "row",
+    alignItems: "flex-end",
     gap: Spacing.sm,
     marginHorizontal: Spacing.lg,
     marginTop: Spacing.sm,
@@ -546,16 +568,16 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: FontSize.md,
-    color: 'inherit',
+    color: "inherit",
     maxHeight: 100,
-    paddingTop: Platform.OS === 'ios' ? 8 : 4,
-    paddingBottom: Platform.OS === 'ios' ? 8 : 4,
+    paddingTop: Platform.OS === "ios" ? 8 : 4,
+    paddingBottom: Platform.OS === "ios" ? 8 : 4,
   },
   sendBtn: {
     width: 40,
     height: 40,
     borderRadius: Radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

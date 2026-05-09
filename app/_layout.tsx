@@ -12,6 +12,7 @@ import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
 import { initI18n } from '../locales';
 import { Config } from '../constants/config';
+import { AccountBlockedModal } from '../components/ui/AccountBlockedModal';
 
 /**
  * Expo SDK 54 - Root Layout
@@ -116,6 +117,7 @@ function RootLayoutNav() {
           }}
         />
       </Stack>
+      <AccountBlockedModal />
     </>
   );
 }

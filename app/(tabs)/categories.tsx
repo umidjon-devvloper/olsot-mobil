@@ -12,13 +12,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useLocalSearchParams } from 'expo-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Search, X } from 'lucide-react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useTheme } from '../../hooks/useTheme';
 import { useML } from '../../hooks/useML';
-import { categoryApi, productApi, favoriteApi } from '../../services/marketplaceApi';
+import { useToggleFavorite } from '../../hooks/useToggleFavorite';
+import { categoryApi, productApi } from '../../services/marketplaceApi';
 import { ProductCard } from '../../components/product/ProductCard';
 import { Loader } from '../../components/ui/Loader';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -28,7 +29,7 @@ export default function CategoriesScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const { getText } = useML();
-  const queryClient = useQueryClient();
+  const toggleFavorite = useToggleFavorite();
   const params = useLocalSearchParams<{ categoryId?: string }>();
 
   const [search, setSearch] = useState('');
@@ -58,12 +59,8 @@ export default function CategoriesScreen() {
     setRefreshing(false);
   };
 
-  const handleFavoriteToggle = async (productId: string) => {
-    try {
-      await favoriteApi.toggleFavorite(productId);
-      queryClient.invalidateQueries({ queryKey: ['products'] });
-      queryClient.invalidateQueries({ queryKey: ['favorites'] });
-    } catch (e) {}
+  const handleFavoriteToggle = (productId: string) => {
+    toggleFavorite.mutate(productId);
   };
 
   const categories = categoriesData?.categories || [];

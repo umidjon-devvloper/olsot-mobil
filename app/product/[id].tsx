@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { ArrowLeft, Heart, Share2, Phone, Check, MessageCircle } from 'lucide-react-native';
 import Animated, {
@@ -30,7 +30,8 @@ import * as Haptics from 'expo-haptics';
 
 import { useTheme } from '../../hooks/useTheme';
 import { useML } from '../../hooks/useML';
-import { productApi, favoriteApi } from '../../services/marketplaceApi';
+import { useToggleFavorite } from '../../hooks/useToggleFavorite';
+import { productApi } from '../../services/marketplaceApi';
 import { Loader } from '../../components/ui/Loader';
 import { Button } from '../../components/ui/Button';
 import { ProductCard } from '../../components/product/ProductCard';
@@ -47,16 +48,30 @@ export default function ProductDetailScreen() {
   const { getText } = useML();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const queryClient = useQueryClient();
+  const toggleFavorite = useToggleFavorite();
 
   const [imageIndex, setImageIndex] = useState(0);
   const scrollY = useSharedValue(0);
+  const [localFav, setLocalFav] = useState<boolean>(false);
+  const intentRef = useRef<boolean | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['product', id],
     queryFn: () => productApi.getProduct(id),
     enabled: !!id,
   });
+
+  // Server data kelganda yoki kesh yangilanganda sinxronlash —
+  // user-tap kutilayotgan bo'lsa, faqat tasdiq kelganda almashtiramiz
+  useEffect(() => {
+    const propVal = data?.product?.isFavorite ?? false;
+    if (intentRef.current !== null && intentRef.current === propVal) {
+      intentRef.current = null;
+    }
+    if (intentRef.current === null && data?.product) {
+      setLocalFav(propVal);
+    }
+  }, [id, data?.product?._id, data?.product?.isFavorite]);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {
@@ -113,14 +128,12 @@ export default function ProductDetailScreen() {
       ? product.sellerContact 
       : null;
 
-  const handleFavorite = async () => {
+  const handleFavorite = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    try {
-      await favoriteApi.toggleFavorite(product._id);
-      queryClient.invalidateQueries({ queryKey: ['product', id] });
-      queryClient.invalidateQueries({ queryKey: ['products'] });
-      queryClient.invalidateQueries({ queryKey: ['favorites'] });
-    } catch (e) {}
+    const next = !localFav;
+    intentRef.current = next;
+    setLocalFav(next); // darhol UI yangilash
+    toggleFavorite.mutate(product._id);
   };
 
   const handleShare = async () => {
@@ -191,8 +204,8 @@ export default function ProductDetailScreen() {
           >
             <Heart
               size={20}
-              color={product.isFavorite ? colors.danger : colors.text}
-              fill={product.isFavorite ? colors.danger : 'transparent'}
+              color={localFav ? colors.danger : colors.text}
+              fill={localFav ? colors.danger : 'transparent'}
             />
           </Pressable>
         </View>

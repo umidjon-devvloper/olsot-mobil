@@ -1,19 +1,28 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, Alert, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useTranslation } from 'react-i18next';
-import { useRouter } from 'expo-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Heart, Trash2 } from 'lucide-react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import React, { useCallback, useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  FlatList,
+  Pressable,
+  Alert,
+  RefreshControl,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Heart, Trash2 } from "lucide-react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
 
-import { useTheme } from '../../hooks/useTheme';
-import { favoriteApi } from '../../services/marketplaceApi';
-import { ProductCard } from '../../components/product/ProductCard';
-import { EmptyState } from '../../components/ui/EmptyState';
-import { Loader } from '../../components/ui/Loader';
-import { Button } from '../../components/ui/Button';
-import { Spacing, FontSize, FontWeight, Radius } from '../../constants/theme';
+import { useTheme } from "../../hooks/useTheme";
+import { useToggleFavorite } from "../../hooks/useToggleFavorite";
+import { favoriteApi } from "../../services/marketplaceApi";
+import { ProductCard } from "../../components/product/ProductCard";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { Loader } from "../../components/ui/Loader";
+import { Button } from "../../components/ui/Button";
+import { Spacing, FontSize, FontWeight, Radius } from "../../constants/theme";
 
 export default function FavoritesScreen() {
   const { colors } = useTheme();
@@ -21,11 +30,18 @@ export default function FavoritesScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
+  const toggleFavorite = useToggleFavorite();
 
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ['favorites'],
+    queryKey: ["favorites"],
     queryFn: () => favoriteApi.getFavorites(),
   });
+  // Tab focusga qaytganda yangilash
+  useFocusEffect(
+    useCallback(() => {
+      refetch();
+    }, [refetch]),
+  );
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -33,46 +49,38 @@ export default function FavoritesScreen() {
     setRefreshing(false);
   };
 
-  const handleToggle = async (productId: string) => {
-    try {
-      await favoriteApi.toggleFavorite(productId);
-      refetch();
-      queryClient.invalidateQueries({ queryKey: ['products'] });
-    } catch (e) {}
+  const handleToggle = (productId: string) => {
+    toggleFavorite.mutate(productId);
   };
 
   const handleClearAll = () => {
-    Alert.alert(
-      t('favorites.clearAll'),
-      t('favorites.clearConfirm'),
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: t('common.delete'),
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await favoriteApi.clearAll();
-              refetch();
-              queryClient.invalidateQueries({ queryKey: ['products'] });
-            } catch (e) {}
-          },
+    Alert.alert(t("favorites.clearAll"), t("favorites.clearConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
+      {
+        text: t("common.delete"),
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await favoriteApi.clearAll();
+            refetch();
+            queryClient.invalidateQueries({ queryKey: ["products"] });
+          } catch (e) {}
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const products = data?.products || [];
 
   return (
     <SafeAreaView
-      edges={['top']}
+      edges={["top"]}
       style={[styles.container, { backgroundColor: colors.background }]}
     >
       {/* Header */}
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>
-          {t('favorites.title')}
+          {t("favorites.title")}
         </Text>
         {products.length > 0 && (
           <Pressable
@@ -90,12 +98,12 @@ export default function FavoritesScreen() {
       ) : products.length === 0 ? (
         <EmptyState
           icon={<Heart size={40} color={colors.textMuted} />}
-          title={t('favorites.empty')}
-          description={t('favorites.emptyDesc')}
+          title={t("favorites.empty")}
+          description={t("favorites.emptyDesc")}
           action={
             <Button
-              title={t('favorites.explore')}
-              onPress={() => router.push('/(tabs)/categories')}
+              title={t("favorites.explore")}
+              onPress={() => router.push("/(tabs)/categories")}
               variant="primary"
               size="md"
             />
@@ -133,15 +141,15 @@ export default function FavoritesScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.md,
     paddingBottom: Spacing.lg,
   },
   title: {
-    fontSize: FontSize['3xl'],
+    fontSize: FontSize["3xl"],
     fontWeight: FontWeight.heavy,
     letterSpacing: -0.7,
   },
@@ -149,8 +157,8 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: Radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   list: {
     paddingHorizontal: Spacing.xl,

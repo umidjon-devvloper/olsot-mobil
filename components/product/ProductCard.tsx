@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Dimensions } from 'react-native';
 import { Image } from 'expo-image';
 import { Heart } from 'lucide-react-native';
@@ -34,11 +34,28 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   variant = 'grid',
   width,
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { getText } = useML();
   const router = useRouter();
   const scale = useSharedValue(1);
   const heartScale = useSharedValue(1);
+
+  // Lokal optimistik holat. Server hali tasdiqlamagan user-tap bo'lsa,
+  // intentRef shu kutilayotgan holatni saqlaydi va prop o'zgarishi
+  // bizni orqaga qaytarib qo'ymaydi.
+  const [localFav, setLocalFav] = useState<boolean>(product.isFavorite ?? false);
+  const intentRef = useRef<boolean | null>(null);
+  useEffect(() => {
+    const propVal = product.isFavorite ?? false;
+    // Server tasdiqladimi? — intent prop bilan tenglashganda intentni tozalaymiz
+    if (intentRef.current !== null && intentRef.current === propVal) {
+      intentRef.current = null;
+    }
+    // Kutilayotgan tap yo'q bo'lsa, propga moslashamiz
+    if (intentRef.current === null) {
+      setLocalFav(propVal);
+    }
+  }, [product._id, product.isFavorite]);
 
   const cardWidth = width ?? CARD_WIDTH;
   const finalPrice = product.discountPrice || product.price;
@@ -63,6 +80,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const handleFavorite = (e: any) => {
     e.stopPropagation();
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    const next = !localFav;
+    intentRef.current = next; // user-intentni belgilab qo'yamiz
+    setLocalFav(next); // darhol UI ga aks ettirish
     heartScale.value = withSpring(1.3, Animation.springBouncy, () => {
       heartScale.value = withSpring(1, Animation.spring);
     });
@@ -121,8 +141,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           <Animated.View style={heartAnimatedStyle}>
             <Heart
               size={18}
-              color={product.isFavorite ? colors.danger : colors.textMuted}
-              fill={product.isFavorite ? colors.danger : 'transparent'}
+              color={localFav ? colors.danger : colors.textMuted}
+              fill={localFav ? colors.danger : 'transparent'}
             />
           </Animated.View>
         </Pressable>

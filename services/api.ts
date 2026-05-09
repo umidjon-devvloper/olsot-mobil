@@ -46,6 +46,18 @@ api.interceptors.response.use(
       // Navigatsiyani auth'ga yo'naltirish event orqali (store ichida)
     }
 
+    // 403 - akkaunt faol emas yoki bloklangan
+    if (error.response?.status === 403) {
+      const msg: string = error.response.data?.message || "";
+      // Lazy import — circular dependency'dan saqlanish uchun
+      const { useAuthStore } = require("../store/authStore");
+      if (msg.includes("bloklangan")) {
+        useAuthStore.getState().setBlockReason("blocked");
+      } else if (msg.includes("faol emas")) {
+        useAuthStore.getState().setBlockReason("inactive");
+      }
+    }
+
     const message =
       error.response?.data?.message || error.message || "Noma'lum xatolik";
 

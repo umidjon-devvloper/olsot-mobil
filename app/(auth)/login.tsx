@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -8,20 +8,20 @@ import {
   ScrollView,
   Pressable,
   Alert,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { useTranslation } from 'react-i18next';
-import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
-import { Phone, Lock, ArrowRight } from 'lucide-react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
+import { Phone, Lock, ArrowRight } from "lucide-react-native";
+import { LinearGradient } from "expo-linear-gradient";
 
-import { useTheme } from '../../hooks/useTheme';
-import { useAuthStore } from '../../store/authStore';
-import { Button } from '../../components/ui/Button';
-import { Input } from '../../components/ui/Input';
-import { Spacing, FontSize, FontWeight, Radius } from '../../constants/theme';
-import { normalizePhone } from '../../utils/format';
+import { useTheme } from "../../hooks/useTheme";
+import { useAuthStore } from "../../store/authStore";
+import { Button } from "../../components/ui/Button";
+import { Input } from "../../components/ui/Input";
+import { Spacing, FontSize, FontWeight, Radius } from "../../constants/theme";
+import { normalizePhone } from "../../utils/format";
 
 export default function LoginScreen() {
   const { colors } = useTheme();
@@ -29,10 +29,12 @@ export default function LoginScreen() {
   const router = useRouter();
   const login = useAuthStore((s) => s.login);
 
-  const [phone, setPhone] = useState('+998');
-  const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState("+998");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<{ phone?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ phone?: string; password?: string }>(
+    {},
+  );
 
   const handleLogin = async () => {
     setErrors({});
@@ -41,10 +43,10 @@ export default function LoginScreen() {
     // Validatsiya
     const newErrors: typeof errors = {};
     if (!/^\+998\d{9}$/.test(normalized)) {
-      newErrors.phone = t('auth.invalidPhone');
+      newErrors.phone = t("auth.invalidPhone");
     }
     if (password.length < 6) {
-      newErrors.password = t('auth.invalidPassword');
+      newErrors.password = t("auth.invalidPassword");
     }
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -56,23 +58,22 @@ export default function LoginScreen() {
       await login(normalized, password);
       // Navigation _layout.tsx ichidagi guard tomonidan amalga oshiriladi
     } catch (error: any) {
-      Alert.alert(
-        t('common.error'),
-        error.message || t('auth.loginError')
-      );
+      Alert.alert(t("common.error"), error.message || t("auth.loginError"));
     } finally {
       setLoading(false);
     }
   };
 
-  const switchLanguage = (lng: 'uz' | 'ru' | 'en') => {
+  const switchLanguage = (lng: "uz" | "ru" | "en") => {
     i18n.changeLanguage(lng);
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }]}
+    >
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
         <ScrollView
@@ -83,7 +84,7 @@ export default function LoginScreen() {
           {/* Decorative gradient orb */}
           <View style={styles.orb}>
             <LinearGradient
-              colors={[colors.primary + '40', 'transparent']}
+              colors={[colors.primary + "40", "transparent"]}
               style={styles.orbGradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
@@ -95,7 +96,7 @@ export default function LoginScreen() {
             entering={FadeIn.duration(400)}
             style={styles.langSwitcher}
           >
-            {(['uz', 'ru', 'en'] as const).map((lng) => (
+            {(["uz", "ru", "en"] as const).map((lng) => (
               <Pressable
                 key={lng}
                 onPress={() => switchLanguage(lng)}
@@ -103,7 +104,9 @@ export default function LoginScreen() {
                   styles.langButton,
                   {
                     backgroundColor:
-                      i18n.language === lng ? colors.primary : colors.surfaceMuted,
+                      i18n.language === lng
+                        ? colors.primary
+                        : colors.surfaceMuted,
                   },
                 ]}
               >
@@ -112,7 +115,9 @@ export default function LoginScreen() {
                     styles.langText,
                     {
                       color:
-                        i18n.language === lng ? '#FFFFFF' : colors.textSecondary,
+                        i18n.language === lng
+                          ? "#FFFFFF"
+                          : colors.textSecondary,
                     },
                   ]}
                 >
@@ -127,14 +132,21 @@ export default function LoginScreen() {
             entering={FadeInDown.duration(500).delay(100)}
             style={styles.header}
           >
-            <View style={[styles.logoContainer, { backgroundColor: colors.primary + '20' }]}>
-              <Text style={[styles.logoText, { color: colors.primary }]}>M</Text>
+            <View
+              style={[
+                styles.logoContainer,
+                { backgroundColor: colors.primary + "20" },
+              ]}
+            >
+              <Text style={[styles.logoText, { color: colors.primary }]}>
+                O
+              </Text>
             </View>
             <Text style={[styles.title, { color: colors.text }]}>
-              {t('auth.welcomeBack')}
+              {t("auth.welcomeBack")}
             </Text>
             <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-              {t('auth.loginSubtitle')}
+              {t("auth.loginSubtitle")}
             </Text>
           </Animated.View>
 
@@ -144,10 +156,10 @@ export default function LoginScreen() {
             style={styles.form}
           >
             <Input
-              label={t('auth.phone')}
+              label={t("auth.phone")}
               value={phone}
               onChangeText={setPhone}
-              placeholder={t('auth.phonePlaceholder')}
+              placeholder={t("auth.phonePlaceholder")}
               keyboardType="phone-pad"
               autoComplete="tel"
               leftIcon={<Phone size={20} color={colors.textMuted} />}
@@ -155,17 +167,17 @@ export default function LoginScreen() {
             />
 
             <Input
-              label={t('auth.password')}
+              label={t("auth.password")}
               value={password}
               onChangeText={setPassword}
-              placeholder={t('auth.passwordPlaceholder')}
+              placeholder={t("auth.passwordPlaceholder")}
               isPassword
               leftIcon={<Lock size={20} color={colors.textMuted} />}
               error={errors.password}
             />
 
             <Button
-              title={t('auth.login')}
+              title={t("auth.login")}
               onPress={handleLogin}
               loading={loading}
               fullWidth
@@ -180,12 +192,17 @@ export default function LoginScreen() {
             entering={FadeInDown.duration(500).delay(300)}
             style={styles.bottomText}
           >
-            <Text style={[styles.bottomTextNormal, { color: colors.textSecondary }]}>
-              {t('auth.noAccount')}{' '}
+            <Text
+              style={[styles.bottomTextNormal, { color: colors.textSecondary }]}
+            >
+              {t("auth.noAccount")}{" "}
             </Text>
-            <Pressable onPress={() => router.push('/(auth)/register')} hitSlop={8}>
+            <Pressable
+              onPress={() => router.push("/(auth)/register")}
+              hitSlop={8}
+            >
               <Text style={[styles.bottomTextLink, { color: colors.primary }]}>
-                {t('auth.signUp')}
+                {t("auth.signUp")}
               </Text>
             </Pressable>
           </Animated.View>
@@ -199,11 +216,11 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: Spacing['2xl'],
-    paddingBottom: Spacing['3xl'],
+    paddingHorizontal: Spacing["2xl"],
+    paddingBottom: Spacing["3xl"],
   },
   orb: {
-    position: 'absolute',
+    position: "absolute",
     top: -100,
     right: -100,
     width: 300,
@@ -215,9 +232,9 @@ const styles = StyleSheet.create({
     borderRadius: 9999,
   },
   langSwitcher: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 6,
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
     marginTop: Spacing.md,
   },
   langButton: {
@@ -231,15 +248,15 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   header: {
-    marginTop: Spacing['4xl'],
-    marginBottom: Spacing['3xl'],
+    marginTop: Spacing["4xl"],
+    marginBottom: Spacing["3xl"],
   },
   logoContainer: {
     width: 64,
     height: 64,
     borderRadius: Radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: Spacing.xl,
   },
   logoText: {
@@ -248,7 +265,7 @@ const styles = StyleSheet.create({
     letterSpacing: -2,
   },
   title: {
-    fontSize: FontSize['3xl'],
+    fontSize: FontSize["3xl"],
     fontWeight: FontWeight.heavy,
     letterSpacing: -1,
     marginBottom: Spacing.sm,
@@ -261,10 +278,10 @@ const styles = StyleSheet.create({
     gap: Spacing.lg,
   },
   bottomText: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: Spacing['3xl'],
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: Spacing["3xl"],
   },
   bottomTextNormal: {
     fontSize: FontSize.md,

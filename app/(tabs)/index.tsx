@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Search, Bell,  ChevronRight, Sparkles } from 'lucide-react-native';
 import Animated, {
   FadeInDown,
@@ -23,7 +23,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../hooks/useTheme';
 import { useAuthStore } from '../../store/authStore';
 import { useML } from '../../hooks/useML';
-import { productApi, categoryApi, favoriteApi } from '../../services/marketplaceApi';
+import { useToggleFavorite } from '../../hooks/useToggleFavorite';
+import { productApi, categoryApi } from '../../services/marketplaceApi';
 import { ProductCard } from '../../components/product/ProductCard';
 import { Loader } from '../../components/ui/Loader';
 import { Spacing, FontSize, FontWeight, Radius, Shadows } from '../../constants/theme';
@@ -33,12 +34,13 @@ const CATEGORY_SIZE = (SCREEN_WIDTH - Spacing.xl * 2 - Spacing.md * 3) / 4;
 const CARD_WIDTH = (SCREEN_WIDTH - Spacing.xl * 2 - Spacing.md) / 2;
 
 export default function HomeScreen() {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const { getText } = useML();
-  const queryClient = useQueryClient();
+  const toggleFavorite = useToggleFavorite();
+  const [refreshing, setRefreshing] = useState(false);
 
   // Categories
   const { data: categoriesData } = useQuery({
@@ -63,17 +65,13 @@ export default function HomeScreen() {
   });
 
   const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
     await Promise.all([refetchFeatured(), refetchNew()]);
+    setRefreshing(false);
   }, [refetchFeatured, refetchNew]);
 
-  const handleFavoriteToggle = async (productId: string) => {
-    try {
-      await favoriteApi.toggleFavorite(productId);
-      queryClient.invalidateQueries({ queryKey: ['products'] });
-      queryClient.invalidateQueries({ queryKey: ['favorites'] });
-    } catch (e) {
-      // ignore
-    }
+  const handleFavoriteToggle = (productId: string) => {
+    toggleFavorite.mutate(productId);
   };
 
   if (isLoading) {
@@ -99,7 +97,7 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={false}
+            refreshing={refreshing}
             onRefresh={handleRefresh}
             tintColor={colors.primary}
           />
