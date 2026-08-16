@@ -22,6 +22,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Spacing, FontSize, FontWeight, Radius } from '../../constants/theme';
 import { normalizePhone } from '../../utils/format';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 export default function RegisterScreen() {
   const { colors } = useTheme();
@@ -64,7 +65,7 @@ export default function RegisterScreen() {
         language: i18n.language as 'uz' | 'ru' | 'en',
       });
     } catch (error: any) {
-      Alert.alert(t('common.error'), error.message);
+      Alert.alert(t('common.error'), getApiErrorMessage(error, t));
     } finally {
       setLoading(false);
     }

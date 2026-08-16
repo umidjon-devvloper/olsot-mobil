@@ -36,6 +36,7 @@ import { authApi } from '../../services/authApi';
 import { changeLanguage } from '../../locales';
 import { Spacing, FontSize, FontWeight, Radius } from '../../constants/theme';
 import { formatPhone } from '../../utils/format';
+import { getApiErrorMessage } from '../../utils/apiError';
 
 export default function ProfileScreen() {
   const { colors } = useTheme();
@@ -78,7 +79,7 @@ export default function ProfileScreen() {
               await authApi.deleteAccount();
               await logout();
             } catch (e: any) {
-              Alert.alert(t('common.error'), e.message);
+              Alert.alert(t('common.error'), getApiErrorMessage(e, t));
             }
           },
         },

@@ -202,12 +202,14 @@ export default {
 
   // Errors
   errors: {
-    network: 'Internet aloqasi yo\'q',
-    server: 'Server xatosi',
-    notFound: 'Topilmadi',
+    network: 'Internetga ulanib bo\'lmadi. Ulanishni tekshirib, qayta urining.',
+    timeout: 'Server javob bermadi. Iltimos, qayta urining.',
+    server: 'Serverda vaqtincha nosozlik. Birozdan so\'ng qayta urining.',
+    rateLimit: 'Juda ko\'p urinish. Iltimos, 15 daqiqadan so\'ng qayta urining.',
+    notFound: 'Ma\'lumot topilmadi',
     unauthorized: 'Avtorizatsiya kerak',
     forbidden: 'Ruxsat yo\'q',
     validation: 'Ma\'lumotlar noto\'g\'ri',
-    unknown: 'Noma\'lum xatolik',
+    unknown: 'Xatolik yuz berdi. Qayta urining.',
   },
 };

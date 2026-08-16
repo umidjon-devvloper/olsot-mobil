@@ -12,7 +12,7 @@ export const Config = {
   //   - Internet: https://your-domain.com/api
   API_URL:
     process.env.EXPO_PUBLIC_API_URL ||
-    "https://backend-production-5568.up.railway.app/api",
+    "https://toshkent-mobile-production.up.railway.app/api",
 
   // Storage keys
   STORAGE: {

@@ -13,7 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Animated, { FadeInDown, FadeIn } from "react-native-reanimated";
-import { Phone, Lock, ArrowRight } from "lucide-react-native";
+import { Phone, Lock, ArrowRight, ArrowLeft } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 
 import { useTheme } from "../../hooks/useTheme";
@@ -22,6 +22,7 @@ import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
 import { Spacing, FontSize, FontWeight, Radius } from "../../constants/theme";
 import { normalizePhone } from "../../utils/format";
+import { getApiErrorMessage } from "../../utils/apiError";
 
 export default function LoginScreen() {
   const { colors } = useTheme();
@@ -58,7 +59,10 @@ export default function LoginScreen() {
       await login(normalized, password);
       // Navigation _layout.tsx ichidagi guard tomonidan amalga oshiriladi
     } catch (error: any) {
-      Alert.alert(t("common.error"), error.message || t("auth.loginError"));
+      Alert.alert(
+        t("common.error"),
+        getApiErrorMessage(error, t, "auth.loginError"),
+      );
     } finally {
       setLoading(false);
     }
@@ -91,40 +95,52 @@ export default function LoginScreen() {
             />
           </View>
 
-          {/* Language switcher */}
-          <Animated.View
-            entering={FadeIn.duration(400)}
-            style={styles.langSwitcher}
-          >
-            {(["uz", "ru", "en"] as const).map((lng) => (
-              <Pressable
-                key={lng}
-                onPress={() => switchLanguage(lng)}
-                style={[
-                  styles.langButton,
-                  {
-                    backgroundColor:
-                      i18n.language === lng
-                        ? colors.primary
-                        : colors.surfaceMuted,
-                  },
-                ]}
-              >
-                <Text
+          {/* Top bar: orqaga qaytish + til tanlash */}
+          <Animated.View entering={FadeIn.duration(400)} style={styles.topBar}>
+            <Pressable
+              onPress={() =>
+                router.canGoBack() ? router.back() : router.replace("/(tabs)")
+              }
+              style={[
+                styles.backButton,
+                { backgroundColor: colors.surfaceMuted },
+              ]}
+              hitSlop={8}
+            >
+              <ArrowLeft size={20} color={colors.text} />
+            </Pressable>
+
+            <View style={styles.langSwitcher}>
+              {(["uz", "ru", "en"] as const).map((lng) => (
+                <Pressable
+                  key={lng}
+                  onPress={() => switchLanguage(lng)}
                   style={[
-                    styles.langText,
+                    styles.langButton,
                     {
-                      color:
+                      backgroundColor:
                         i18n.language === lng
-                          ? "#FFFFFF"
-                          : colors.textSecondary,
+                          ? colors.primary
+                          : colors.surfaceMuted,
                     },
                   ]}
                 >
-                  {lng.toUpperCase()}
-                </Text>
-              </Pressable>
-            ))}
+                  <Text
+                    style={[
+                      styles.langText,
+                      {
+                        color:
+                          i18n.language === lng
+                            ? "#FFFFFF"
+                            : colors.textSecondary,
+                      },
+                    ]}
+                  >
+                    {lng.toUpperCase()}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
           </Animated.View>
 
           {/* Header */}
@@ -231,11 +247,22 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 9999,
   },
+  topBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: Spacing.md,
+  },
+  backButton: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.lg,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   langSwitcher: {
     flexDirection: "row",
     gap: 6,
-    alignSelf: "flex-end",
-    marginTop: Spacing.md,
   },
   langButton: {
     paddingHorizontal: 12,

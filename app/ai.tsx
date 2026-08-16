@@ -27,6 +27,7 @@ import { aiApi } from "../services/marketplaceApi";
 import { Product, AIMessage } from "../services/types";
 import { Spacing, FontSize, FontWeight, Radius } from "../constants/theme";
 import { formatPrice } from "../utils/format";
+import { getApiErrorMessage } from "../utils/apiError";
 
 export default function AIScreen() {
   const { colors } = useTheme();
@@ -99,7 +100,7 @@ export default function AIScreen() {
         ...prev,
         {
           role: "assistant",
-          content: error.message || t("ai.error"),
+          content: getApiErrorMessage(error, t, "ai.error"),
           timestamp: Date.now(),
         },
       ]);

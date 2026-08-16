@@ -178,12 +178,14 @@ export default {
     empty: 'No notifications',
   },
   errors: {
-    network: 'No internet connection',
-    server: 'Server error',
+    network: 'No internet connection. Please check your connection and try again.',
+    timeout: 'The server did not respond. Please try again.',
+    server: 'The server is temporarily unavailable. Please try again shortly.',
+    rateLimit: 'Too many attempts. Please try again in 15 minutes.',
     notFound: 'Not found',
     unauthorized: 'Authorization required',
     forbidden: 'Access denied',
     validation: 'Invalid data',
-    unknown: 'Unknown error',
+    unknown: 'Something went wrong. Please try again.',
   },
 };
