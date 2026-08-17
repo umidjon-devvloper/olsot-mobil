@@ -25,6 +25,13 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6766773111",
+        "ascApiKeyPath": "./AuthKey_NRAL3LKCY6.p8",
+        "ascApiKeyId": "NRAL3LKCY6",
+        "ascApiKeyIssuerId": "57b20b0e-b746-464d-a6af-53edf2aea9f1"
+      }
+    }
   }
 }
