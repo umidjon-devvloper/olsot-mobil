@@ -19,6 +19,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../hooks/useTheme';
 import { useAuthStore } from '../../store/authStore';
 import { Button } from '../../components/ui/Button';
+import { OlSotLogo } from '../../components/ui/OlSotLogo';
 import { Input } from '../../components/ui/Input';
 import { Spacing, FontSize, FontWeight, Radius } from '../../constants/theme';
 import { normalizePhone } from '../../utils/format';
@@ -105,6 +106,7 @@ export default function RegisterScreen() {
             entering={FadeInDown.duration(500).delay(100)}
             style={styles.header}
           >
+            <OlSotLogo size={92} showText={false} style={{ marginBottom: Spacing.md }} />
             <Text style={[styles.title, { color: colors.text }]}>
               {t('auth.registerTitle')}
             </Text>

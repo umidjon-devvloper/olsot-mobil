@@ -20,6 +20,7 @@ import { useTheme } from "../../hooks/useTheme";
 import { useAuthStore } from "../../store/authStore";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
+import { OlSotLogo } from "../../components/ui/OlSotLogo";
 import { Spacing, FontSize, FontWeight, Radius } from "../../constants/theme";
 import { normalizePhone } from "../../utils/format";
 import { getApiErrorMessage } from "../../utils/apiError";
@@ -148,16 +149,7 @@ export default function LoginScreen() {
             entering={FadeInDown.duration(500).delay(100)}
             style={styles.header}
           >
-            <View
-              style={[
-                styles.logoContainer,
-                { backgroundColor: colors.primary + "20" },
-              ]}
-            >
-              <Text style={[styles.logoText, { color: colors.primary }]}>
-                O
-              </Text>
-            </View>
+            <OlSotLogo size={110} textColor={colors.text} style={{ marginBottom: Spacing.md }} />
             <Text style={[styles.title, { color: colors.text }]}>
               {t("auth.welcomeBack")}
             </Text>
