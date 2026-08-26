@@ -65,7 +65,7 @@ export default function WholesaleProductScreen() {
   const offers = useMemo(() => (product ? sortedOffers(product) : []), [product]);
 
   const [selectedIdx, setSelectedIdx] = useState(0);
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(10);
   const [expanded, setExpanded] = useState(false);
 
   // Savatda bo'lsa - mavjud tanlovni tiklash
@@ -73,7 +73,7 @@ export default function WholesaleProductScreen() {
     if (!product) return;
     const existing = getItem(product._id);
     if (existing) {
-      setQuantity(existing.quantity);
+      setQuantity(Math.max(10, existing.quantity));
       const matchIdx = offers.findIndex(
         (o) =>
           o.variant === existing.variant &&
@@ -332,11 +332,14 @@ export default function WholesaleProductScreen() {
           <Text style={[styles.costTitle, { color: colors.text }]}>
             {t('wholesale.quantity')}
           </Text>
+          <Text style={[styles.costSubtitle, { color: colors.textMuted }]}>
+            {t('wholesale.minQtyHint')}
+          </Text>
           <View style={styles.qtyRow}>
             <Pressable
               onPress={() => {
                 Haptics.selectionAsync();
-                setQuantity((q) => Math.max(1, q - 1));
+                setQuantity((q) => Math.max(10, q - 1));
               }}
               style={[styles.qtyBtn, { backgroundColor: colors.surfaceMuted }]}
             >
@@ -346,7 +349,7 @@ export default function WholesaleProductScreen() {
               value={String(quantity)}
               onChangeText={(txt) => {
                 const n = parseInt(txt.replace(/[^0-9]/g, ''), 10);
-                setQuantity(Number.isNaN(n) ? 1 : Math.max(1, n));
+                setQuantity(Number.isNaN(n) ? 10 : Math.max(10, n));
               }}
               keyboardType="number-pad"
               style={[styles.qtyValue, { color: colors.text }]}
@@ -363,7 +366,7 @@ export default function WholesaleProductScreen() {
             </Pressable>
           </View>
 
-          {quantity > 1 && (
+          {quantity > 10 && (
             <Text style={[styles.qtyTotal, { color: colors.textMuted }]}>
               {quantity} × ${formatPrice(Math.round(cost.totalUSD))} ≈{' '}
               {formatPrice(Math.round(grandUZS))} {t('common.sum')}

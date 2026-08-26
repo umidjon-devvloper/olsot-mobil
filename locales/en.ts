@@ -307,6 +307,7 @@ export default {
     cartEmpty: 'Cart is empty',
     cartEmptyDesc: 'Pick products and add them to the cart',
     browse: 'Browse products',
+    minQtyHint: 'Minimum order: 10 pcs',
   },
 
   // Wholesale management (admin)

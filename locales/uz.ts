@@ -333,6 +333,7 @@ export default {
     cartEmpty: 'Savat bo\'sh',
     cartEmptyDesc: 'Mahsulot tanlab, savatga qo\'shing',
     browse: 'Mahsulotlarni ko\'rish',
+    minQtyHint: 'Minimal buyurtma: 10 dona',
   },
 
   // Ulgurji admin (mahsulot boshqaruvi)
