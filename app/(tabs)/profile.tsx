@@ -25,6 +25,9 @@ import {
   Trash2,
   Info,
   ArrowRight,
+  Award,
+  Calculator,
+  Wallet,
 } from 'lucide-react-native';
 import { Image } from 'expo-image';
 import * as Haptics from 'expo-haptics';
@@ -278,6 +281,30 @@ export default function ProfileScreen() {
             </View>
           </>
         )}
+
+        {/* Info sahifalar */}
+        <View style={[styles.card, { backgroundColor: colors.surface, marginTop: Spacing['2xl'] }]}>
+          <ActionRow
+            icon={<Award size={20} color={colors.primary} />}
+            label={t('grades.title')}
+            onPress={() => router.push('/grades')}
+            colors={colors}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <ActionRow
+            icon={<Calculator size={20} color={colors.primary} />}
+            label={t('customs.title')}
+            onPress={() => router.push('/customs-calculator')}
+            colors={colors}
+          />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <ActionRow
+            icon={<Wallet size={20} color={colors.primary} />}
+            label={t('serviceFees.title')}
+            onPress={() => router.push('/service-fees')}
+            colors={colors}
+          />
+        </View>
 
         {/* Other actions */}
         <View style={[styles.card, { backgroundColor: colors.surface, marginTop: Spacing['2xl'] }]}>

@@ -24,3 +24,8 @@ credentials.json
 
 expo-env.d.ts
 # @end expo-cli
+# Claude Code session config (local)
+.claude/
+
+# Alohida Next.js loyiha (mobil repoga kirmaydi)
+ol-sot-website/

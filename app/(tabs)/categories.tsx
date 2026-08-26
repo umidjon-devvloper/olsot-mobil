@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -8,63 +8,70 @@ import {
   FlatList,
   ScrollView,
   RefreshControl,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Search, X } from 'lucide-react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import { Search, X, ShoppingCart, Settings2, PackageSearch } from 'lucide-react-native';
 
 import { useTheme } from '../../hooks/useTheme';
-import { useML } from '../../hooks/useML';
-import { useToggleFavorite } from '../../hooks/useToggleFavorite';
-import { categoryApi, productApi } from '../../services/marketplaceApi';
-import { ProductCard } from '../../components/product/ProductCard';
+import { useAuthStore } from '../../store/authStore';
+import { useWholesaleCart } from '../../store/wholesaleCartStore';
+import { wholesaleApi } from '../../services/wholesaleApi';
 import { Loader } from '../../components/ui/Loader';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { WholesaleGridCard } from '../../components/wholesale/WholesaleGridCard';
 import { Spacing, FontSize, FontWeight, Radius } from '../../constants/theme';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
+const CARD_WIDTH = (SCREEN_WIDTH - Spacing.xl * 2 - Spacing.md) / 2;
 
 export default function CategoriesScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const { getText } = useML();
-  const toggleFavorite = useToggleFavorite();
-  const params = useLocalSearchParams<{ categoryId?: string }>();
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
+
+  const items = useWholesaleCart((s) => s.items);
+  const distinctCount = Object.values(items).filter((i) => i.quantity > 0).length;
 
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(
-    params.categoryId || null
-  );
+  const [brand, setBrand] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  const { data: categoriesData, refetch: refetchCategories } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => categoryApi.getCategories(),
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ['wholesale', 'products'],
+    queryFn: () => wholesaleApi.getProducts(),
   });
 
-  const { data: productsData, isLoading, refetch: refetchProducts } = useQuery({
-    queryKey: ['products', selectedCategory, search],
-    queryFn: () =>
-      productApi.getProducts({
-        category: selectedCategory || undefined,
-        search: search || undefined,
-        limit: 50,
-      }),
-  });
+  const products = data?.products || [];
+
+  const brands = useMemo(() => {
+    const set = new Set<string>();
+    products.forEach((p) => p.brand && set.add(p.brand));
+    return Array.from(set);
+  }, [products]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return products.filter((p) => {
+      if (brand && p.brand !== brand) return false;
+      if (!q) return true;
+      return (
+        p.name.toLowerCase().includes(q) ||
+        p.brand.toLowerCase().includes(q) ||
+        p.note.toLowerCase().includes(q)
+      );
+    });
+  }, [products, search, brand]);
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([refetchCategories(), refetchProducts()]);
+    await refetch();
     setRefreshing(false);
   };
-
-  const handleFavoriteToggle = (productId: string) => {
-    toggleFavorite.mutate(productId);
-  };
-
-  const categories = categoriesData?.categories || [];
-  const products = productsData?.products || [];
 
   return (
     <SafeAreaView
@@ -73,12 +80,38 @@ export default function CategoriesScreen() {
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.text }]}>
-          {t('categories.title')}
-        </Text>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.title, { color: colors.text }]}>
+            {t('wholesale.title')}
+          </Text>
+          <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+            {t('wholesale.subtitle')}
+          </Text>
+        </View>
+        {isAdmin && (
+          <Pressable
+            onPress={() => router.push('/wholesale-admin')}
+            hitSlop={10}
+            style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          >
+            <Settings2 size={20} color={colors.primary} />
+          </Pressable>
+        )}
+        <Pressable
+          onPress={() => router.push('/wholesale')}
+          hitSlop={10}
+          style={[styles.iconBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <ShoppingCart size={20} color={colors.text} />
+          {distinctCount > 0 && (
+            <View style={[styles.cartDot, { backgroundColor: colors.primary }]}>
+              <Text style={styles.cartDotText}>{distinctCount}</Text>
+            </View>
+          )}
+        </Pressable>
       </View>
 
-      {/* Search bar */}
+      {/* Search */}
       <View
         style={[
           styles.searchContainer,
@@ -89,7 +122,7 @@ export default function CategoriesScreen() {
         <TextInput
           value={search}
           onChangeText={setSearch}
-          placeholder={t('home.searchPlaceholder')}
+          placeholder={t('wholesale.searchPlaceholder')}
           placeholderTextColor={colors.textMuted}
           style={[styles.searchInput, { color: colors.text }]}
           returnKeyType="search"
@@ -101,60 +134,58 @@ export default function CategoriesScreen() {
         )}
       </View>
 
-      {/* Categories filter */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.categoriesContainer}
-      >
-        <CategoryChip
-          label={t('common.seeAll')}
-          isActive={!selectedCategory}
-          onPress={() => setSelectedCategory(null)}
-          colors={colors}
-        />
-        {categories.map((cat) => (
-          <CategoryChip
-            key={cat._id}
-            label={`${cat.icon || ''} ${getText(cat.name)}`.trim()}
-            isActive={selectedCategory === cat._id}
-            onPress={() => setSelectedCategory(cat._id)}
-            colors={colors}
-          />
-        ))}
-      </ScrollView>
+      {/* Brand filter */}
+      {brands.length > 0 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filterRow}
+          contentContainerStyle={styles.chipsContainer}
+        >
+          <Chip label={t('wholesale.allBrands')} isActive={!brand} onPress={() => setBrand(null)} colors={colors} />
+          {brands.map((b) => (
+            <Chip
+              key={b}
+              label={b}
+              isActive={brand === b}
+              onPress={() => setBrand((v) => (v === b ? null : b))}
+              colors={colors}
+            />
+          ))}
+        </ScrollView>
+      )}
 
-      {/* Products grid */}
       {isLoading ? (
         <Loader fullScreen />
-      ) : products.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <EmptyState
           title={t('common.notFound')}
-          description={t('categories.noProducts')}
-          icon={<Search size={36} color={colors.textMuted} />}
+          description={t('wholesale.empty')}
+          icon={<PackageSearch size={36} color={colors.textMuted} />}
         />
       ) : (
         <FlatList
-          data={products}
+          data={filtered}
           keyExtractor={(item) => item._id}
           numColumns={2}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.productsList}
-          columnWrapperStyle={styles.productRow}
+          contentContainerStyle={styles.list}
+          columnWrapperStyle={styles.row}
           refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={colors.primary}
-            />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
           }
           renderItem={({ item, index }) => (
-            <Animated.View entering={FadeIn.delay(index * 30)}>
-              <ProductCard
-                product={item}
-                onFavoriteToggle={handleFavoriteToggle}
-              />
-            </Animated.View>
+            <WholesaleGridCard
+              product={item}
+              cartQty={items[item._id]?.quantity || 0}
+              onPress={() =>
+                router.push({ pathname: '/wholesale-product', params: { id: item._id } })
+              }
+              colors={colors}
+              t={t}
+              width={CARD_WIDTH}
+              index={index}
+            />
           )}
         />
       )}
@@ -162,7 +193,7 @@ export default function CategoriesScreen() {
   );
 }
 
-const CategoryChip: React.FC<{
+const Chip: React.FC<{
   label: string;
   isActive: boolean;
   onPress: () => void;
@@ -179,10 +210,7 @@ const CategoryChip: React.FC<{
     ]}
   >
     <Text
-      style={[
-        styles.chipText,
-        { color: isActive ? '#FFFFFF' : colors.text },
-      ]}
+      style={[styles.chipText, { color: isActive ? '#FFFFFF' : colors.text }]}
       numberOfLines={1}
     >
       {label}
@@ -193,14 +221,45 @@ const CategoryChip: React.FC<{
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.md,
-    paddingBottom: Spacing.lg,
+    paddingBottom: Spacing.md,
   },
   title: {
-    fontSize: FontSize['3xl'],
+    fontSize: FontSize['2xl'],
     fontWeight: FontWeight.heavy,
-    letterSpacing: -0.7,
+    letterSpacing: -0.6,
+  },
+  subtitle: {
+    fontSize: FontSize.sm,
+    marginTop: 2,
+  },
+  iconBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cartDot: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cartDotText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: FontWeight.heavy,
   },
   searchContainer: {
     flexDirection: 'row',
@@ -208,7 +267,7 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
     marginHorizontal: Spacing.xl,
     paddingHorizontal: Spacing.lg,
-    height: 52,
+    height: 50,
     borderRadius: Radius.xl,
     borderWidth: 1,
   },
@@ -218,31 +277,34 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.medium,
     height: '100%',
   },
-  // ✅ TO'G'RILANGAN: categoriesContainer
-  categoriesContainer: {
+  filterRow: {
+    flexGrow: 0,
+    flexShrink: 0,
+    marginTop: Spacing.md,
+  },
+  chipsContainer: {
     paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,   // Spacing.lg → Spacing.md (kamroq bo'shliq)
     gap: Spacing.sm,
   },
-  // ✅ TO'G'RILANGAN: chip - fixed height qo'shildi
   chip: {
-    height: 36,                    // ✅ asosiy tuzatish: fixed height
+    height: 36,
     paddingHorizontal: Spacing.lg,
     borderRadius: Radius.full,
     borderWidth: 1,
     marginRight: Spacing.sm,
-    alignItems: 'center',          // ✅ text gorizontal markaz
-    justifyContent: 'center',      // ✅ text vertikal markaz
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chipText: {
     fontSize: FontSize.sm,
     fontWeight: FontWeight.semibold,
   },
-  productsList: {
+  list: {
     paddingHorizontal: Spacing.xl,
+    paddingTop: Spacing.lg,
     paddingBottom: 120,
   },
-  productRow: {
+  row: {
     gap: Spacing.md,
     marginBottom: Spacing.md,
   },

@@ -10,6 +10,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
+import { useWholesaleCart } from '../store/wholesaleCartStore';
 import { initI18n } from '../locales';
 import { Config } from '../constants/config';
 import { AccountBlockedModal } from '../components/ui/AccountBlockedModal';
@@ -109,6 +110,15 @@ function RootLayoutNav() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="ai" />
+        <Stack.Screen name="grades" />
+        <Stack.Screen name="customs-calculator" />
+        <Stack.Screen name="service-fees" />
+        <Stack.Screen name="service-settings" />
+        <Stack.Screen name="wholesale" />
+        <Stack.Screen name="wholesale-product" />
+        <Stack.Screen name="wholesale-admin" />
+        <Stack.Screen name="wholesale-settings" />
+        <Stack.Screen name="users-admin" />
         <Stack.Screen
           name="product/[id]"
           options={{
@@ -130,7 +140,12 @@ export default function RootLayout() {
   useEffect(() => {
     const init = async () => {
       try {
-        await Promise.all([initI18n(), initAuth(), initTheme()]);
+        await Promise.all([
+          initI18n(),
+          initAuth(),
+          initTheme(),
+          useWholesaleCart.getState().hydrate(),
+        ]);
       } catch (e) {
         console.error('Init xato:', e);
       } finally {

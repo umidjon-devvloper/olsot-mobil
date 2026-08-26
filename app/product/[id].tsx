@@ -36,6 +36,7 @@ import { Loader } from '../../components/ui/Loader';
 import { Button } from '../../components/ui/Button';
 import { ProductCard } from '../../components/product/ProductCard';
 import { Spacing, FontSize, FontWeight, Radius, Shadows, Animation } from '../../constants/theme';
+import { getGradeInfo } from '../../constants/grades';
 import { formatPrice } from '../../utils/format';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -280,6 +281,20 @@ export default function ProductDetailScreen() {
                 {conditionLabels[product.condition]}
               </Text>
             </View>
+            {(() => {
+              const g = getGradeInfo(product.grade);
+              if (!g) return null;
+              return (
+                <Pressable
+                  onPress={() => router.push('/grades')}
+                  style={[styles.conditionBadge, { backgroundColor: g.color }]}
+                >
+                  <Text style={[styles.conditionText, { color: '#FFFFFF' }]}>
+                    {g.emoji} {g.code}
+                  </Text>
+                </Pressable>
+              );
+            })()}
           </View>
 
           {/* Title */}

@@ -7,6 +7,15 @@ export const formatPrice = (price: number): string => {
 };
 
 /**
+ * USD summani 2 xona aniqlikda formatlash: 1234.5 -> "1 234.50"
+ */
+export const formatUsd = (value: number): string => {
+  if (typeof value !== 'number' || isNaN(value)) return '0.00';
+  const [whole, cents] = value.toFixed(2).split('.');
+  return `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')}.${cents}`;
+};
+
+/**
  * Telefon raqamni formatlash uchun
  * "+998901234567" -> "+998 90 123 45 67"
  */

@@ -1,5 +1,5 @@
 import api from './api';
-import { Product, Category, AIMessage } from './types';
+import { Product, Category, AIMessage, ProductGrade } from './types';
 
 interface ProductsParams {
   category?: string;
@@ -7,6 +7,7 @@ interface ProductsParams {
   minPrice?: number;
   maxPrice?: number;
   condition?: string;
+  grade?: ProductGrade;
   search?: string;
   sort?: string;
   page?: number;

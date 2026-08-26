@@ -13,24 +13,28 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useRouter } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Bell,  ChevronRight, Sparkles } from 'lucide-react-native';
-import Animated, {
-  FadeInDown,
-  FadeIn,
-} from 'react-native-reanimated';
+import {
+  Search,
+  Bell,
+  ChevronRight,
+  Sparkles,
+  Award,
+  Calculator,
+  Wallet,
+  ShoppingCart,
+} from 'lucide-react-native';
+import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { useTheme } from '../../hooks/useTheme';
 import { useAuthStore } from '../../store/authStore';
-import { useML } from '../../hooks/useML';
-import { useToggleFavorite } from '../../hooks/useToggleFavorite';
-import { productApi, categoryApi } from '../../services/marketplaceApi';
-import { ProductCard } from '../../components/product/ProductCard';
+import { useWholesaleCart } from '../../store/wholesaleCartStore';
+import { wholesaleApi } from '../../services/wholesaleApi';
+import { WholesaleGridCard } from '../../components/wholesale/WholesaleGridCard';
 import { Loader } from '../../components/ui/Loader';
 import { Spacing, FontSize, FontWeight, Radius, Shadows } from '../../constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
-const CATEGORY_SIZE = (SCREEN_WIDTH - Spacing.xl * 2 - Spacing.md * 3) / 4;
 const CARD_WIDTH = (SCREEN_WIDTH - Spacing.xl * 2 - Spacing.md) / 2;
 
 export default function HomeScreen() {
@@ -38,41 +42,25 @@ export default function HomeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const { getText } = useML();
-  const toggleFavorite = useToggleFavorite();
   const [refreshing, setRefreshing] = useState(false);
 
-  // Categories
-  const { data: categoriesData } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => categoryApi.getCategories(),
-  });
+  const cartItems = useWholesaleCart((s) => s.items);
+  const cartCount = Object.values(cartItems).filter((i) => i.quantity > 0).length;
 
-  // Featured products
-  const { data: featuredData, refetch: refetchFeatured } = useQuery({
-    queryKey: ['products', 'featured'],
-    queryFn: () => productApi.getProducts({ featured: true, limit: 6 }),
-  });
-
-  // New products
   const {
-    data: newData,
-    refetch: refetchNew,
+    data: wholesaleData,
+    refetch: refetchWholesale,
     isLoading,
   } = useQuery({
-    queryKey: ['products', 'new'],
-    queryFn: () => productApi.getProducts({ sort: 'newest', limit: 8 }),
+    queryKey: ['wholesale', 'products', 'home'],
+    queryFn: () => wholesaleApi.getProducts(6),
   });
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([refetchFeatured(), refetchNew()]);
+    await refetchWholesale();
     setRefreshing(false);
-  }, [refetchFeatured, refetchNew]);
-
-  const handleFavoriteToggle = (productId: string) => {
-    toggleFavorite.mutate(productId);
-  };
+  }, [refetchWholesale]);
 
   if (isLoading) {
     return (
@@ -83,9 +71,7 @@ export default function HomeScreen() {
   }
 
   const greeting = user?.name || t('home.greeting');
-  const categories = categoriesData?.categories || [];
-  const featured = featuredData?.products || [];
-  const newProducts = newData?.products || [];
+  const wholesaleProducts = wholesaleData?.products || [];
 
   return (
     <SafeAreaView
@@ -96,18 +82,11 @@ export default function HomeScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            tintColor={colors.primary}
-          />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
         }
       >
         {/* Header */}
-        <Animated.View
-          entering={FadeIn.duration(400)}
-          style={styles.header}
-        >
+        <Animated.View entering={FadeIn.duration(400)} style={styles.header}>
           <View style={styles.headerLeft}>
             <Text style={[styles.greetingLabel, { color: colors.textMuted }]}>
               {t('home.greeting')}
@@ -125,7 +104,18 @@ export default function HomeScreen() {
             >
               <Sparkles size={20} color={colors.primary} />
             </Pressable>
-
+            <Pressable
+              onPress={() => router.push('/wholesale')}
+              style={[styles.headerBtn, { backgroundColor: colors.surface }]}
+              hitSlop={8}
+            >
+              <ShoppingCart size={20} color={colors.text} />
+              {cartCount > 0 && (
+                <View style={[styles.cartDot, { backgroundColor: colors.primary }]}>
+                  <Text style={styles.cartDotText}>{cartCount}</Text>
+                </View>
+              )}
+            </Pressable>
             <Pressable
               onPress={() => router.push('/notifications')}
               style={[styles.notifBtn, { backgroundColor: colors.surface }]}
@@ -145,13 +135,40 @@ export default function HomeScreen() {
           >
             <Search size={20} color={colors.textMuted} />
             <Text style={[styles.searchText, { color: colors.textMuted }]}>
-              {t('home.searchPlaceholder')}
+              {t('wholesale.searchPlaceholder')}
             </Text>
           </Pressable>
         </Animated.View>
 
+        {/* Info shortcuts */}
+        <Animated.View entering={FadeInDown.duration(500).delay(180)}>
+          <View style={styles.shortcutsRow}>
+            <ShortcutCard
+              icon={<Award size={20} color="#10B981" />}
+              label={t('grades.title')}
+              color="#10B981"
+              onPress={() => router.push('/grades')}
+              colors={colors}
+            />
+            <ShortcutCard
+              icon={<Calculator size={20} color="#3B82F6" />}
+              label={t('customs.title')}
+              color="#3B82F6"
+              onPress={() => router.push('/customs-calculator')}
+              colors={colors}
+            />
+            <ShortcutCard
+              icon={<Wallet size={20} color="#F59E0B" />}
+              label={t('serviceFees.title')}
+              color="#F59E0B"
+              onPress={() => router.push('/service-fees')}
+              colors={colors}
+            />
+          </View>
+        </Animated.View>
+
         {/* AI Banner */}
-        <Animated.View entering={FadeInDown.duration(500).delay(200)}>
+        <Animated.View entering={FadeInDown.duration(500).delay(220)}>
           <Pressable onPress={() => router.push('/ai')} style={styles.banner}>
             <LinearGradient
               colors={['#6366F1', '#8B5CF6', '#EC4899']}
@@ -159,19 +176,15 @@ export default function HomeScreen() {
               end={{ x: 1, y: 1 }}
               style={styles.bannerGradient}
             >
-              {/* Decorative circles */}
               <View style={[styles.bannerCircle, styles.bannerCircle1]} />
               <View style={[styles.bannerCircle, styles.bannerCircle2]} />
-
               <View style={styles.bannerContent}>
                 <View style={styles.bannerIconBox}>
                   <Sparkles size={24} color="#FFFFFF" />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.bannerTitle}>{t('ai.title')}</Text>
-                  <Text style={styles.bannerSubtitle}>
-                    {t('ai.welcomeDesc')}
-                  </Text>
+                  <Text style={styles.bannerSubtitle}>{t('ai.welcomeDesc')}</Text>
                 </View>
                 <ChevronRight size={20} color="#FFFFFF" />
               </View>
@@ -179,86 +192,35 @@ export default function HomeScreen() {
           </Pressable>
         </Animated.View>
 
-        {/* Categories */}
+        {/* Ulgurji (Dubaydan) */}
         <Animated.View entering={FadeInDown.duration(500).delay(300)}>
           <SectionHeader
-            title={t('home.categories')}
+            title={t('wholesale.homeTitle')}
             onPress={() => router.push('/(tabs)/categories')}
           />
-          <FlatList
-            horizontal
-            data={categories.slice(0, 8)}
-            keyExtractor={(item) => item._id}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.categoriesContent}
-            renderItem={({ item }) => (
-              <Pressable
-                onPress={() =>
-                  router.push({
-                    pathname: '/(tabs)/categories',
-                    params: { categoryId: item._id },
-                  })
-                }
-                style={styles.categoryItem}
-              >
-                <View
-                  style={[
-                    styles.categoryIcon,
-                    { backgroundColor: colors.surface, borderColor: colors.border },
-                  ]}
-                >
-                  <Text style={styles.categoryEmoji}>{item.icon || '📦'}</Text>
-                </View>
-                <Text
-                  style={[styles.categoryLabel, { color: colors.text }]}
-                  numberOfLines={1}
-                >
-                  {getText(item.name)}
-                </Text>
-              </Pressable>
-            )}
-          />
-        </Animated.View>
-
-        {/* Featured */}
-        {featured.length > 0 && (
-          <Animated.View entering={FadeInDown.duration(500).delay(400)}>
-            <SectionHeader title={t('home.featured')} />
-            <FlatList
-              horizontal
-              data={featured}
-              keyExtractor={(item) => item._id}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalList}
-              renderItem={({ item }) => (
-                <View style={{ marginRight: Spacing.md }}>
-                  <ProductCard
-                    product={item}
-                    onFavoriteToggle={handleFavoriteToggle}
-                    width={170}
-                  />
-                </View>
-              )}
-            />
-          </Animated.View>
-        )}
-
-        {/* New Arrivals */}
-        {newProducts.length > 0 && (
-          <Animated.View entering={FadeInDown.duration(500).delay(500)}>
-            <SectionHeader title={t('home.newArrivals')} />
-            <View style={styles.gridContainer}>
-              {newProducts.map((product) => (
-                <View key={product._id} style={styles.gridItem}>
-                  <ProductCard
-                    product={product}
-                    onFavoriteToggle={handleFavoriteToggle}
-                  />
-                </View>
+          {wholesaleProducts.length > 0 ? (
+            <View style={styles.grid}>
+              {wholesaleProducts.map((product, index) => (
+                <WholesaleGridCard
+                  key={product._id}
+                  product={product}
+                  cartQty={cartItems[product._id]?.quantity || 0}
+                  onPress={() =>
+                    router.push({ pathname: '/wholesale-product', params: { id: product._id } })
+                  }
+                  colors={colors}
+                  t={t}
+                  width={CARD_WIDTH}
+                  index={index}
+                />
               ))}
             </View>
-          </Animated.View>
-        )}
+          ) : (
+            <Text style={[styles.emptyHint, { color: colors.textMuted }]}>
+              {t('wholesale.empty')}
+            </Text>
+          )}
+        </Animated.View>
 
         <View style={{ height: 100 }} />
       </ScrollView>
@@ -266,21 +228,33 @@ export default function HomeScreen() {
   );
 }
 
-const SectionHeader: React.FC<{ title: string; onPress?: () => void }> = ({
-  title,
-  onPress,
-}) => {
+const ShortcutCard: React.FC<{
+  icon: React.ReactNode;
+  label: string;
+  color: string;
+  onPress: () => void;
+  colors: any;
+}> = ({ icon, label, color, onPress, colors }) => (
+  <Pressable
+    onPress={onPress}
+    style={[styles.shortcutCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+  >
+    <View style={[styles.shortcutIcon, { backgroundColor: color + '18' }]}>{icon}</View>
+    <Text style={[styles.shortcutLabel, { color: colors.text }]} numberOfLines={2}>
+      {label}
+    </Text>
+  </Pressable>
+);
+
+const SectionHeader: React.FC<{ title: string; onPress?: () => void }> = ({ title, onPress }) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
-
   return (
     <View style={styles.sectionHeader}>
       <Text style={[styles.sectionTitle, { color: colors.text }]}>{title}</Text>
       {onPress && (
         <Pressable onPress={onPress} hitSlop={8} style={styles.seeAll}>
-          <Text style={[styles.seeAllText, { color: colors.primary }]}>
-            {t('common.seeAll')}
-          </Text>
+          <Text style={[styles.seeAllText, { color: colors.primary }]}>{t('common.seeAll')}</Text>
           <ChevronRight size={16} color={colors.primary} />
         </Pressable>
       )}
@@ -290,9 +264,7 @@ const SectionHeader: React.FC<{ title: string; onPress?: () => void }> = ({
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scrollContent: {
-    paddingBottom: Spacing['3xl'],
-  },
+  scrollContent: { paddingBottom: Spacing['3xl'] },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -300,31 +272,30 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.md,
     paddingBottom: Spacing.lg,
   },
-  headerLeft: {
-    flex: 1,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
+  headerLeft: { flex: 1 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   headerBtn: {
     width: 44,
     height: 44,
     borderRadius: Radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
+    position: 'relative',
   },
-  greetingLabel: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.medium,
-    marginBottom: 2,
+  cartDot: {
+    position: 'absolute',
+    top: 7,
+    right: 7,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  greetingName: {
-    fontSize: FontSize['2xl'],
-    fontWeight: FontWeight.heavy,
-    letterSpacing: -0.5,
-  },
+  cartDotText: { color: '#FFFFFF', fontSize: 10, fontWeight: FontWeight.heavy },
+  greetingLabel: { fontSize: FontSize.sm, fontWeight: FontWeight.medium, marginBottom: 2 },
+  greetingName: { fontSize: FontSize['2xl'], fontWeight: FontWeight.heavy, letterSpacing: -0.5 },
   notifBtn: {
     width: 44,
     height: 44,
@@ -333,14 +304,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
-  notifDot: {
-    position: 'absolute',
-    top: 11,
-    right: 11,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
+  notifDot: { position: 'absolute', top: 11, right: 11, width: 8, height: 8, borderRadius: 4 },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -351,13 +315,38 @@ const styles = StyleSheet.create({
     borderRadius: Radius.xl,
     borderWidth: 1,
   },
-  searchText: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.medium,
+  searchText: { fontSize: FontSize.md, fontWeight: FontWeight.medium },
+  shortcutsRow: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    paddingHorizontal: Spacing.xl,
+    marginTop: Spacing.xl,
+  },
+  shortcutCard: {
+    flex: 1,
+    borderRadius: Radius.xl,
+    borderWidth: 1,
+    padding: Spacing.md,
+    gap: Spacing.sm,
+    alignItems: 'flex-start',
+    minHeight: 92,
+  },
+  shortcutIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shortcutLabel: {
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
+    letterSpacing: -0.1,
+    lineHeight: 14,
   },
   banner: {
     marginHorizontal: Spacing.xl,
-    marginTop: Spacing.xl,
+    marginTop: Spacing.lg,
     borderRadius: Radius['2xl'],
     overflow: 'hidden',
     ...Shadows.lg,
@@ -368,29 +357,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-  bannerCircle: {
-    position: 'absolute',
-    borderRadius: 9999,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-  },
-  bannerCircle1: {
-    width: 120,
-    height: 120,
-    top: -40,
-    right: -30,
-  },
-  bannerCircle2: {
-    width: 80,
-    height: 80,
-    bottom: -30,
-    right: 50,
-  },
-  bannerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.lg,
-    zIndex: 1,
-  },
+  bannerCircle: { position: 'absolute', borderRadius: 9999, backgroundColor: 'rgba(255, 255, 255, 0.15)' },
+  bannerCircle1: { width: 120, height: 120, top: -40, right: -30 },
+  bannerCircle2: { width: 80, height: 80, bottom: -30, right: 50 },
+  bannerContent: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg, zIndex: 1 },
   bannerIconBox: {
     width: 48,
     height: 48,
@@ -399,18 +369,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  bannerTitle: {
-    color: '#FFFFFF',
-    fontSize: FontSize.lg,
-    fontWeight: FontWeight.bold,
-    letterSpacing: -0.3,
-  },
-  bannerSubtitle: {
-    color: 'rgba(255, 255, 255, 0.9)',
-    fontSize: FontSize.xs,
-    marginTop: 2,
-    lineHeight: 16,
-  },
+  bannerTitle: { color: '#FFFFFF', fontSize: FontSize.lg, fontWeight: FontWeight.bold, letterSpacing: -0.3 },
+  bannerSubtitle: { color: 'rgba(255, 255, 255, 0.9)', fontSize: FontSize.xs, marginTop: 2, lineHeight: 16 },
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -419,55 +379,19 @@ const styles = StyleSheet.create({
     marginTop: Spacing['2xl'],
     marginBottom: Spacing.lg,
   },
-  sectionTitle: {
-    fontSize: FontSize.xl,
-    fontWeight: FontWeight.heavy,
-    letterSpacing: -0.5,
-  },
-  seeAll: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-  },
-  seeAllText: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.semibold,
-  },
-  categoriesContent: {
-    paddingHorizontal: Spacing.xl,
-    gap: Spacing.md,
-  },
-  categoryItem: {
-    width: CATEGORY_SIZE,
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  categoryIcon: {
-    width: CATEGORY_SIZE,
-    height: CATEGORY_SIZE,
-    borderRadius: Radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  categoryEmoji: {
-    fontSize: 28,
-  },
-  categoryLabel: {
-    fontSize: FontSize.xs,
-    fontWeight: FontWeight.semibold,
-    textAlign: 'center',
-  },
-  horizontalList: {
-    paddingHorizontal: Spacing.xl,
-  },
-  gridContainer: {
+  sectionTitle: { fontSize: FontSize.xl, fontWeight: FontWeight.heavy, letterSpacing: -0.5 },
+  seeAll: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  seeAllText: { fontSize: FontSize.sm, fontWeight: FontWeight.semibold },
+  grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: Spacing.xl,
     gap: Spacing.md,
   },
-  gridItem: {
-    width: CARD_WIDTH,
+  emptyHint: {
+    fontSize: FontSize.md,
+    textAlign: 'center',
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.xl,
   },
 });

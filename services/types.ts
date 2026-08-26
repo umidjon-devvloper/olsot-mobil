@@ -4,6 +4,8 @@
 
 export type Language = 'uz' | 'ru' | 'en';
 
+export type ProductGrade = 's_plus' | 's1' | 'cpo' | 'as_is';
+
 export interface MultiLangText {
   uz: string;
   ru: string;
@@ -74,6 +76,7 @@ export interface Product {
   images: ProductImage[];
   thumbnail: string;
   condition: 'new' | 'used' | 'refurbished';
+  grade: ProductGrade;
   specifications: Record<string, string>;
   sellerContact?: SellerContact | string;
   inStock: boolean;
@@ -86,6 +89,66 @@ export interface Product {
   isFavorite?: boolean;
   discountPercent?: number;
   finalPrice?: number;
+  createdAt: string;
+}
+
+export interface WholesaleOffer {
+  condition: string;
+  variant: string;
+  priceUSD: number;
+}
+
+export interface WholesaleProduct {
+  _id: string;
+  name: string;
+  brand: string;
+  note: string;
+  priceUSD: number | null;
+  offers: WholesaleOffer[];
+  order: number;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface WholesaleSettings {
+  customsPercent: number;
+  imeiUSD: number;
+  cargoUSD: number;
+  usdToUzs: number;
+}
+
+export interface PaymentMethod {
+  label: string;
+  enabled: boolean;
+}
+
+export interface ServiceSettings {
+  gradeFees: { s_plus: number; s1: number; cpo: number; as_is: number };
+  deliveryCity: number;
+  deliveryRegion: number;
+  warranty: { s_plus: string; s1: string; cpo: string; as_is: string };
+  paymentMethods: PaymentMethod[];
+}
+
+export interface WholesaleOrderItem {
+  product?: string;
+  name: string;
+  condition?: string;
+  variant?: string;
+  priceUSD?: number | null;
+  quantity: number;
+}
+
+export interface WholesaleOrder {
+  _id: string;
+  user?: string;
+  phone: string;
+  shopName: string;
+  items: WholesaleOrderItem[];
+  totalQuantity: number;
+  note: string;
+  telegramSent: boolean;
+  status: 'new' | 'processing' | 'done' | 'cancelled';
   createdAt: string;
 }
 

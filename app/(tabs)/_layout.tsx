@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BlurView } from 'expo-blur';
-import { Home, Grid3x3, Heart, User, Bell,  } from 'lucide-react-native';
+import { Home, Boxes, Heart, User, Bell,  } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import Animated, {
   useAnimatedStyle,
@@ -146,8 +146,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="categories"
         options={{
-          title: t('tabs.categories'),
-          tabBarIcon: Grid3x3,
+          title: t('tabs.wholesale'),
+          tabBarIcon: Boxes,
         }}
       />
       

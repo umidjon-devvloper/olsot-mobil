@@ -14,6 +14,7 @@ import { Product } from '../../services/types';
 import { useTheme } from '../../hooks/useTheme';
 import { useML } from '../../hooks/useML';
 import { Radius, Spacing, FontSize, FontWeight, Animation, Shadows } from '../../constants/theme';
+import { getGradeInfo } from '../../constants/grades';
 import { formatPrice } from '../../utils/format';
 
 interface ProductCardProps {
@@ -132,6 +133,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           )}
         </View>
 
+        {/* Grade badge */}
+        {(() => {
+          const g = getGradeInfo(product.grade);
+          if (!g) return null;
+          return (
+            <View style={[styles.gradeBadge, { backgroundColor: g.color }]}>
+              <Text style={styles.gradeBadgeText}>{g.code}</Text>
+            </View>
+          );
+        })()}
+
         {/* Favorite */}
         <Pressable
           onPress={handleFavorite}
@@ -163,11 +175,17 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </Text>
 
         <View style={styles.priceRow}>
-          <Text style={[styles.price, { color: colors.text }]}>
+          <Text
+            style={[styles.price, { color: colors.text }]}
+            numberOfLines={1}
+          >
             {formatPrice(finalPrice)}
           </Text>
           {hasDiscount && (
-            <Text style={[styles.oldPrice, { color: colors.textMuted }]}>
+            <Text
+              style={[styles.oldPrice, { color: colors.textMuted }]}
+              numberOfLines={1}
+            >
               {formatPrice(product.price)}
             </Text>
           )}
@@ -220,6 +238,20 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.bold,
     letterSpacing: 0.5,
   },
+  gradeBadge: {
+    position: 'absolute',
+    bottom: Spacing.sm,
+    left: Spacing.sm,
+    paddingHorizontal: Spacing.sm,
+    paddingVertical: 3,
+    borderRadius: Radius.sm,
+  },
+  gradeBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: FontWeight.heavy,
+    letterSpacing: 0.5,
+  },
   favoriteButton: {
     position: 'absolute',
     top: Spacing.sm,
@@ -246,11 +278,13 @@ const styles = StyleSheet.create({
     minHeight: 36,
     letterSpacing: -0.1,
   },
+  // Narx va eski narx ustma-ust: tor kartochkada yonma-yon sig'masdi va
+  // "15 500 000" ikki qatorga bo'linib ketardi. minHeight barcha
+  // kartochkalar (chegirmali yoki chegirmasiz) bir xil balandlikda
+  // qolishini ta'minlaydi.
   priceRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: Spacing.sm,
     marginTop: Spacing.xs,
+    minHeight: 38,
   },
   price: {
     fontSize: FontSize.lg,
