@@ -128,7 +128,6 @@ export default function WholesaleProductScreen() {
   };
 
   const subtitle = [product.brand, product.note].filter(Boolean).join(' · ');
-  const grandUZS = cost.totalUZS * quantity;
 
   return (
     <SafeAreaView
@@ -276,38 +275,12 @@ export default function WholesaleProductScreen() {
             value={`$${formatPrice(Math.round(cost.device))}`}
             colors={colors}
           />
-          {cost.combined ? (
-            <CostRow
-              label={t('wholesale.landedExtra')}
-              value={`$${formatPrice(Math.round(cost.extra))}`}
-              colors={colors}
-              danger
-            />
-          ) : (
-            <>
-              <CostRow
-                label={t('wholesale.customs')}
-                value={`$${formatPrice(Math.round(cost.customs))}`}
-                colors={colors}
-              />
-              <CostRow
-                label={t('wholesale.imei')}
-                value={`$${formatPrice(Math.round(cost.imei))}`}
-                colors={colors}
-              />
-              <CostRow
-                label={t('wholesale.cargo')}
-                value={`$${formatPrice(Math.round(cost.cargo))}`}
-                colors={colors}
-              />
-              <CostRow
-                label={t('wholesale.extraTotal')}
-                value={`$${formatPrice(Math.round(cost.extra))}`}
-                colors={colors}
-                danger
-              />
-            </>
-          )}
+          <CostRow
+            label={t('wholesale.landedExtra')}
+            value={`$${formatPrice(Math.round(cost.extra))}`}
+            colors={colors}
+            danger
+          />
 
           <View style={[styles.costDivider, { backgroundColor: colors.border }]} />
 
@@ -317,16 +290,6 @@ export default function WholesaleProductScreen() {
             </Text>
             <Text style={[styles.grandValue, { color: colors.success }]}>
               ${formatPrice(Math.round(cost.totalUSD))}
-            </Text>
-          </View>
-          <View
-            style={[
-              styles.uzsPill,
-              { backgroundColor: colors.success + '18' },
-            ]}
-          >
-            <Text style={[styles.uzsText, { color: colors.success }]}>
-              ≈ {formatPrice(Math.round(cost.totalUZS))} {t('common.sum')}
             </Text>
           </View>
         </Animated.View>
@@ -376,8 +339,8 @@ export default function WholesaleProductScreen() {
 
           {quantity > 1 && (
             <Text style={[styles.qtyTotal, { color: colors.textMuted }]}>
-              {quantity} × ${formatPrice(Math.round(cost.totalUSD))} ≈{' '}
-              {formatPrice(Math.round(grandUZS))} {t('common.sum')}
+              {quantity} × ${formatPrice(Math.round(cost.totalUSD))} = $
+              {formatPrice(Math.round(cost.totalUSD * quantity))}
             </Text>
           )}
         </Animated.View>
