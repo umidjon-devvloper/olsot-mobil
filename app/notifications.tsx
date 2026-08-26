@@ -10,7 +10,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { Bell, Package, Megaphone, MessageSquare } from "lucide-react-native";
+import { Bell, Package, Megaphone, MessageSquare, ChevronLeft } from "lucide-react-native";
+import { router } from "expo-router";
 import Animated, { FadeIn } from "react-native-reanimated";
 
 import { useTheme } from "../hooks/useTheme";
@@ -96,6 +97,13 @@ export default function NotificationsScreen() {
     >
       {/* Header */}
       <View style={styles.header}>
+        <Pressable
+          onPress={() => (router.canGoBack() ? router.back() : router.replace("/(tabs)"))}
+          hitSlop={12}
+          style={[styles.backBtn, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        >
+          <ChevronLeft size={22} color={colors.text} />
+        </Pressable>
         <Text style={[styles.title, { color: colors.text }]}>
           {t("notifications.title")}
         </Text>
@@ -132,14 +140,25 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.md,
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.md,
     paddingBottom: Spacing.lg,
   },
+  backBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.full,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   title: {
-    fontSize: FontSize["3xl"],
+    fontSize: FontSize["2xl"],
     fontWeight: FontWeight.heavy,
-    letterSpacing: -0.7,
+    letterSpacing: -0.6,
   },
   list: {
     paddingHorizontal: Spacing.xl,
