@@ -160,6 +160,6 @@ export interface AuthResponse {
 export interface AIMessage {
   role: 'user' | 'assistant';
   content: string;
-  recommendedProducts?: Product[];
+  recommendedProducts?: WholesaleProduct[];
   timestamp?: number;
 }

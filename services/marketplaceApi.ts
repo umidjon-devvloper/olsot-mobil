@@ -1,5 +1,5 @@
 import api from './api';
-import { Product, Category, AIMessage, ProductGrade } from './types';
+import { Product, Category, AIMessage, ProductGrade, WholesaleProduct } from './types';
 
 interface ProductsParams {
   category?: string;
@@ -70,7 +70,7 @@ export const aiApi = {
   ask: async (
     message: string,
     history: Array<{ role: string; content: string }> = []
-  ): Promise<{ message: string; recommendedProducts: Product[] }> => {
+  ): Promise<{ message: string; recommendedProducts: WholesaleProduct[] }> => {
     const response: any = await api.post('/ai/ask', { message, history });
     return response.data;
   },

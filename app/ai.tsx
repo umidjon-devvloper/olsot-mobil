@@ -24,7 +24,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "../hooks/useTheme";
 import { useML } from "../hooks/useML";
 import { aiApi } from "../services/marketplaceApi";
-import { Product, AIMessage } from "../services/types";
+import { WholesaleProduct, AIMessage } from "../services/types";
+import { minPriceUSD } from "../utils/wholesale";
 import { Spacing, FontSize, FontWeight, Radius } from "../constants/theme";
 import { formatPrice } from "../utils/format";
 import { getApiErrorMessage } from "../utils/apiError";
@@ -229,7 +230,9 @@ export default function AIScreen() {
                   message={msg}
                   colors={colors}
                   getText={getText}
-                  onProductPress={(id) => router.push(`/product/${id}`)}
+                  onProductPress={(id) =>
+                    router.push({ pathname: "/wholesale-product", params: { id } })
+                  }
                 />
               ))}
 
@@ -351,40 +354,43 @@ const MessageBubble: React.FC<{
         message.recommendedProducts &&
         message.recommendedProducts.length > 0 && (
           <View style={styles.recommendations}>
-            {message.recommendedProducts.slice(0, 3).map((product: Product) => (
-              <Pressable
-                key={product._id}
-                onPress={() => onProductPress(product._id)}
-                style={[
-                  styles.recommendCard,
-                  {
-                    backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                  },
-                ]}
-              >
-                <Text
-                  style={[styles.recommendBrand, { color: colors.textMuted }]}
-                  numberOfLines={1}
+            {message.recommendedProducts.slice(0, 3).map((product: WholesaleProduct) => {
+              const min = minPriceUSD(product);
+              return (
+                <Pressable
+                  key={product._id}
+                  onPress={() => onProductPress(product._id)}
+                  style={[
+                    styles.recommendCard,
+                    {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    },
+                  ]}
                 >
-                  {product.brand}
-                </Text>
-                <Text
-                  style={[styles.recommendTitle, { color: colors.text }]}
-                  numberOfLines={2}
-                >
-                  {getText(product.title)}
-                </Text>
-                <View style={styles.recommendPriceRow}>
                   <Text
-                    style={[styles.recommendPrice, { color: colors.primary }]}
+                    style={[styles.recommendBrand, { color: colors.textMuted }]}
+                    numberOfLines={1}
                   >
-                    {formatPrice(product.discountPrice || product.price)} so'm
+                    {[product.brand, product.note].filter(Boolean).join(" · ")}
                   </Text>
-                  <ChevronRight size={16} color={colors.primary} />
-                </View>
-              </Pressable>
-            ))}
+                  <Text
+                    style={[styles.recommendTitle, { color: colors.text }]}
+                    numberOfLines={2}
+                  >
+                    {product.name}
+                  </Text>
+                  <View style={styles.recommendPriceRow}>
+                    <Text
+                      style={[styles.recommendPrice, { color: colors.primary }]}
+                    >
+                      {min != null ? `dan $${min}` : "—"}
+                    </Text>
+                    <ChevronRight size={16} color={colors.primary} />
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
         )}
     </Animated.View>
