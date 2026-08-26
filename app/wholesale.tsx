@@ -189,7 +189,7 @@ export default function WholesaleCartScreen() {
                     <Pressable
                       onPress={() => {
                         Haptics.selectionAsync();
-                        setQuantity(item.id, Math.max(10, item.quantity - 1));
+                        setQuantity(item.id, Math.max(1, item.quantity - 1));
                       }}
                       style={[styles.stepBtn, { backgroundColor: colors.surfaceMuted }]}
                     >
@@ -199,7 +199,7 @@ export default function WholesaleCartScreen() {
                       value={String(item.quantity)}
                       onChangeText={(txt) => {
                         const n = parseInt(txt.replace(/[^0-9]/g, ''), 10);
-                        setQuantity(item.id, Number.isNaN(n) ? 10 : Math.max(10, n));
+                        setQuantity(item.id, Number.isNaN(n) ? 1 : Math.max(1, n));
                       }}
                       keyboardType="number-pad"
                       style={[styles.qtyInput, { color: colors.text }]}
