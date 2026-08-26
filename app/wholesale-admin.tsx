@@ -320,7 +320,7 @@ const ProductEditor: React.FC<{
   const [note, setNote] = useState('');
   const [isActive, setIsActive] = useState(true);
   const [offers, setOffers] = useState<
-    { condition: string; variant: string; price: string }[]
+    { condition: string; variant: string; price: string; extra: string }[]
   >([]);
   const [saving, setSaving] = useState(false);
 
@@ -336,23 +336,30 @@ const ProductEditor: React.FC<{
               condition: o.condition || '',
               variant: o.variant || '',
               price: String(o.priceUSD),
+              extra: o.extraUSD ? String(o.extraUSD) : '',
             }))
           : product?.priceUSD != null
-          ? [{ condition: '', variant: product.note || '', price: String(product.priceUSD) }]
-          : [{ condition: '', variant: '', price: '' }];
+          ? [{ condition: '', variant: product.note || '', price: String(product.priceUSD), extra: '' }]
+          : [{ condition: '', variant: '', price: '', extra: '' }];
       setOffers(initial);
     }
   }, [visible, product]);
 
-  const updateOffer = (idx: number, key: 'condition' | 'variant' | 'price', val: string) => {
+  const updateOffer = (
+    idx: number,
+    key: 'condition' | 'variant' | 'price' | 'extra',
+    val: string
+  ) => {
     setOffers((prev) =>
       prev.map((o, i) =>
-        i === idx ? { ...o, [key]: key === 'price' ? val.replace(/[^0-9.]/g, '') : val } : o
+        i === idx
+          ? { ...o, [key]: key === 'price' || key === 'extra' ? val.replace(/[^0-9.]/g, '') : val }
+          : o
       )
     );
   };
   const addOffer = () =>
-    setOffers((prev) => [...prev, { condition: '', variant: '', price: '' }]);
+    setOffers((prev) => [...prev, { condition: '', variant: '', price: '', extra: '' }]);
   const removeOffer = (idx: number) =>
     setOffers((prev) => prev.filter((_, i) => i !== idx));
 
@@ -366,6 +373,7 @@ const ProductEditor: React.FC<{
         condition: o.condition.trim(),
         variant: o.variant.trim(),
         priceUSD: Number(o.price),
+        extraUSD: Number(o.extra) || 0,
       }))
       .filter((o) => !Number.isNaN(o.priceUSD) && o.priceUSD > 0);
 
@@ -503,6 +511,22 @@ const ProductEditor: React.FC<{
                     { marginTop: Spacing.sm, backgroundColor: colors.surfaceMuted, color: colors.text },
                   ]}
                 />
+                <View style={[styles.offerExtraRow, { borderTopColor: colors.border }]}>
+                  <Text style={[styles.offerExtraLabel, { color: colors.textMuted }]}>
+                    {t('wsAdmin.offerExtra')}
+                  </Text>
+                  <View style={[styles.offerPriceWrap, { backgroundColor: colors.surfaceMuted, width: 110 }]}>
+                    <Text style={{ color: colors.textMuted, fontWeight: FontWeight.bold }}>$</Text>
+                    <TextInput
+                      value={offer.extra}
+                      onChangeText={(v) => updateOffer(idx, 'extra', v)}
+                      placeholder="0"
+                      placeholderTextColor={colors.textMuted}
+                      keyboardType="number-pad"
+                      style={[styles.offerPriceInput, { color: colors.text }]}
+                    />
+                  </View>
+                </View>
               </View>
             ))}
             <Pressable
@@ -759,6 +783,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     height: 44,
     fontSize: FontSize.base,
+  },
+  offerExtraRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: Spacing.md,
+    paddingTop: Spacing.md,
+    borderTopWidth: 1,
+  },
+  offerExtraLabel: {
+    flex: 1,
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.medium,
   },
   offerPriceWrap: {
     flexDirection: 'row',

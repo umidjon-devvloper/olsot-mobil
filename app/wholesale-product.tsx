@@ -109,7 +109,7 @@ export default function WholesaleProductScreen() {
   }
 
   const selectedOffer: WholesaleOffer | undefined = offers[selectedIdx];
-  const cost = computeCost(selectedOffer?.priceUSD || 0, settings);
+  const cost = computeCost(selectedOffer?.priceUSD || 0, settings, selectedOffer?.extraUSD);
   const visibleOffers = expanded ? offers : offers.slice(0, 3);
   const hiddenCount = offers.length - visibleOffers.length;
   const inCartQty = getItem(product._id)?.quantity || 0;
@@ -276,27 +276,38 @@ export default function WholesaleProductScreen() {
             value={`$${formatPrice(Math.round(cost.device))}`}
             colors={colors}
           />
-          <CostRow
-            label={t('wholesale.customs')}
-            value={`$${formatPrice(Math.round(cost.customs))}`}
-            colors={colors}
-          />
-          <CostRow
-            label={t('wholesale.imei')}
-            value={`$${formatPrice(Math.round(cost.imei))}`}
-            colors={colors}
-          />
-          <CostRow
-            label={t('wholesale.cargo')}
-            value={`$${formatPrice(Math.round(cost.cargo))}`}
-            colors={colors}
-          />
-          <CostRow
-            label={t('wholesale.extraTotal')}
-            value={`$${formatPrice(Math.round(cost.extra))}`}
-            colors={colors}
-            danger
-          />
+          {cost.combined ? (
+            <CostRow
+              label={t('wholesale.landedExtra')}
+              value={`$${formatPrice(Math.round(cost.extra))}`}
+              colors={colors}
+              danger
+            />
+          ) : (
+            <>
+              <CostRow
+                label={t('wholesale.customs')}
+                value={`$${formatPrice(Math.round(cost.customs))}`}
+                colors={colors}
+              />
+              <CostRow
+                label={t('wholesale.imei')}
+                value={`$${formatPrice(Math.round(cost.imei))}`}
+                colors={colors}
+              />
+              <CostRow
+                label={t('wholesale.cargo')}
+                value={`$${formatPrice(Math.round(cost.cargo))}`}
+                colors={colors}
+              />
+              <CostRow
+                label={t('wholesale.extraTotal')}
+                value={`$${formatPrice(Math.round(cost.extra))}`}
+                colors={colors}
+                danger
+              />
+            </>
+          )}
 
           <View style={[styles.costDivider, { backgroundColor: colors.border }]} />
 

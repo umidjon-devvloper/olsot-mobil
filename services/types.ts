@@ -96,6 +96,7 @@ export interface WholesaleOffer {
   condition: string;
   variant: string;
   priceUSD: number;
+  extraUSD?: number; // Rastamojka + IMEI + Cargo birlashgan (0 = global sozlamadan)
 }
 
 export interface WholesaleProduct {
