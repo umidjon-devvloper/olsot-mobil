@@ -308,6 +308,9 @@ export default {
     cartEmptyDesc: 'Pick products and add them to the cart',
     browse: 'Browse products',
     minQtyHint: 'Minimum order: 10 pcs',
+    minOrderTitle: 'Minimum order',
+    minOrderDesc: 'You must order at least {{n}} products. Add more.',
+    minOrderHint: 'At least {{n}} pcs required',
   },
 
   // Wholesale management (admin)
@@ -342,6 +345,8 @@ export default {
     imei: 'IMEI',
     cargo: 'Shipping (cargo)',
     rate: 'USD rate (1$)',
+    minOrder: 'Minimum order (total)',
+    pcs: 'pcs',
     previewTitle: 'Sample calculation',
     saved: 'Settings saved',
   },

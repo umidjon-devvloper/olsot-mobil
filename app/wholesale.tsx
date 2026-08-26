@@ -15,6 +15,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
 import {
   ChevronLeft,
   Trash2,
@@ -73,9 +74,22 @@ export default function WholesaleCartScreen() {
   const totalQuantity = lines.reduce((s, l) => s + l.quantity, 0);
   const totalUSD = lines.reduce((s, l) => s + (l.priceUSD || 0) * l.quantity, 0);
 
+  const { data: settingsData } = useQuery({
+    queryKey: ['wholesale', 'settings'],
+    queryFn: () => wholesaleApi.getSettings(),
+  });
+  const minOrder = settingsData?.settings?.minOrderQty ?? 1;
+
   const handleSubmitPress = () => {
     if (lines.length === 0) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    if (totalQuantity < minOrder) {
+      Alert.alert(
+        t('wholesale.minOrderTitle'),
+        t('wholesale.minOrderDesc', { n: minOrder })
+      );
+      return;
+    }
     if (!user) {
       Alert.alert(
         t('wholesale.authRequiredTitle'),
@@ -226,10 +240,16 @@ export default function WholesaleCartScreen() {
               <Text style={[styles.bottomCount, { color: colors.text }]}>
                 {t('wholesale.itemsSelected', { n: lines.length })}
               </Text>
-              <Text style={[styles.bottomTotal, { color: colors.textMuted }]}>
-                {t('wholesale.totalUnits', { n: totalQuantity })}
-                {totalUSD > 0 ? `  ·  ~$${formatPrice(totalUSD)}` : ''}
-              </Text>
+              {totalQuantity < minOrder ? (
+                <Text style={[styles.bottomTotal, { color: colors.warning }]}>
+                  {t('wholesale.minOrderHint', { n: minOrder })}
+                </Text>
+              ) : (
+                <Text style={[styles.bottomTotal, { color: colors.textMuted }]}>
+                  {t('wholesale.totalUnits', { n: totalQuantity })}
+                  {totalUSD > 0 ? `  ·  ~$${formatPrice(totalUSD)}` : ''}
+                </Text>
+              )}
             </View>
             <Button
               title={t('wholesale.submit')}

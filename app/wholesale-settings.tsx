@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, Percent, Smartphone, Truck, DollarSign, EyeOff } from 'lucide-react-native';
+import { ChevronLeft, Percent, Smartphone, Truck, DollarSign, EyeOff, Boxes } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
@@ -45,6 +45,7 @@ export default function WholesaleSettingsScreen() {
   const [imeiUSD, setImeiUSD] = useState('');
   const [cargoUSD, setCargoUSD] = useState('');
   const [usdToUzs, setUsdToUzs] = useState('');
+  const [minOrderQty, setMinOrderQty] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export default function WholesaleSettingsScreen() {
       setImeiUSD(String(s.imeiUSD));
       setCargoUSD(String(s.cargoUSD));
       setUsdToUzs(String(s.usdToUzs));
+      setMinOrderQty(String(s.minOrderQty ?? 4));
     }
   }, [data]);
 
@@ -63,6 +65,7 @@ export default function WholesaleSettingsScreen() {
     imeiUSD: num(imeiUSD),
     cargoUSD: num(cargoUSD),
     usdToUzs: num(usdToUzs),
+    minOrderQty: Math.max(1, Math.round(num(minOrderQty))),
   };
   const preview = computeCost(1000, previewSettings);
 
@@ -154,6 +157,14 @@ export default function WholesaleSettingsScreen() {
                 value={usdToUzs}
                 onChangeText={setUsdToUzs}
                 suffix={t('common.sum')}
+                colors={colors}
+              />
+              <Field
+                icon={<Boxes size={18} color={colors.primary} />}
+                label={t('wsSettings.minOrder')}
+                value={minOrderQty}
+                onChangeText={setMinOrderQty}
+                suffix={t('wsSettings.pcs')}
                 colors={colors}
                 last
               />

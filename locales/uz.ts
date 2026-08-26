@@ -334,6 +334,9 @@ export default {
     cartEmptyDesc: 'Mahsulot tanlab, savatga qo\'shing',
     browse: 'Mahsulotlarni ko\'rish',
     minQtyHint: 'Minimal buyurtma: 10 dona',
+    minOrderTitle: 'Minimal buyurtma',
+    minOrderDesc: 'Kamida {{n}} ta mahsulot buyurtma qilishingiz kerak. Mahsulotni ko\'paytiring.',
+    minOrderHint: 'Kamida {{n}} ta olishingiz kerak',
   },
 
   // Ulgurji admin (mahsulot boshqaruvi)
@@ -368,6 +371,8 @@ export default {
     imei: 'IMEI xarajati',
     cargo: 'Yo\'l kira (kargo)',
     rate: 'USD kursi (1$)',
+    minOrder: 'Minimal buyurtma (jami)',
+    pcs: 'dona',
     previewTitle: 'Namuna hisob',
     saved: 'Sozlamalar saqlandi',
   },
