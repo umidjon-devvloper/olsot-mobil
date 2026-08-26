@@ -29,14 +29,19 @@ import {
   SlidersHorizontal,
   Trash,
 } from 'lucide-react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
 import { useTheme } from '../hooks/useTheme';
 import { useAuthStore } from '../store/authStore';
 import { wholesaleAdminApi } from '../services/wholesaleApi';
 import { WholesaleProduct } from '../services/types';
-import { Loader } from '../components/ui/Loader';
 import { Button } from '../components/ui/Button';
 import { minPriceUSD } from '../utils/wholesale';
 import {
@@ -157,7 +162,11 @@ export default function WholesaleAdminScreen() {
       />
 
       {isLoading ? (
-        <Loader fullScreen />
+        <View style={styles.listContent}>
+          {Array.from({ length: 6 }).map((_, i) => (
+            <AdminRowSkeleton key={i} colors={colors} />
+          ))}
+        </View>
       ) : isError ? (
         <View style={styles.center}>
           <PackageSearch size={48} color={colors.textMuted} />
@@ -555,6 +564,33 @@ const Field: React.FC<{
     />
   </>
 );
+
+const AdminRowSkeleton: React.FC<{ colors: any }> = ({ colors }) => {
+  const pulse = useSharedValue(0.4);
+  React.useEffect(() => {
+    pulse.value = withRepeat(withTiming(0.9, { duration: 700 }), -1, true);
+  }, []);
+  const style = useAnimatedStyle(() => ({ opacity: pulse.value }));
+  const bar = (w: any, h: number, mt = 0) => (
+    <View style={{ width: w, height: h, borderRadius: 6, marginTop: mt, backgroundColor: colors.surfaceMuted }} />
+  );
+  return (
+    <Animated.View
+      style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }, style]}
+    >
+      <View style={{ flex: 1 }}>
+        {bar('60%', 15)}
+        {bar('45%', 12, 8)}
+        {bar('35%', 12, 8)}
+      </View>
+      <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+        <View style={[styles.iconBtn, { backgroundColor: colors.surfaceMuted }]} />
+        <View style={[styles.iconBtn, { backgroundColor: colors.surfaceMuted }]} />
+        <View style={[styles.iconBtn, { backgroundColor: colors.surfaceMuted }]} />
+      </View>
+    </Animated.View>
+  );
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
