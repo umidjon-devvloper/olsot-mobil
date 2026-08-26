@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, Percent, Smartphone, Truck, DollarSign, EyeOff, Boxes } from 'lucide-react-native';
+import { ChevronLeft, DollarSign, EyeOff, Boxes, Info } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
@@ -23,8 +23,6 @@ import { useAuthStore } from '../store/authStore';
 import { wholesaleApi, wholesaleAdminApi } from '../services/wholesaleApi';
 import { Loader } from '../components/ui/Loader';
 import { Button } from '../components/ui/Button';
-import { computeCost } from '../utils/wholesale';
-import { formatPrice } from '../utils/format';
 import { Spacing, FontSize, FontWeight, Radius, Shadows } from '../constants/theme';
 
 export default function WholesaleSettingsScreen() {
@@ -41,9 +39,6 @@ export default function WholesaleSettingsScreen() {
     enabled: isSuperAdmin,
   });
 
-  const [customsPercent, setCustomsPercent] = useState('');
-  const [imeiUSD, setImeiUSD] = useState('');
-  const [cargoUSD, setCargoUSD] = useState('');
   const [usdToUzs, setUsdToUzs] = useState('');
   const [minOrderQty, setMinOrderQty] = useState('');
   const [saving, setSaving] = useState(false);
@@ -51,28 +46,21 @@ export default function WholesaleSettingsScreen() {
   useEffect(() => {
     const s = data?.settings;
     if (s) {
-      setCustomsPercent(String(s.customsPercent));
-      setImeiUSD(String(s.imeiUSD));
-      setCargoUSD(String(s.cargoUSD));
       setUsdToUzs(String(s.usdToUzs));
       setMinOrderQty(String(s.minOrderQty ?? 4));
     }
   }, [data]);
 
   const num = (v: string) => Number(v.replace(/[^0-9.]/g, '')) || 0;
-  const previewSettings = {
-    customsPercent: num(customsPercent),
-    imeiUSD: num(imeiUSD),
-    cargoUSD: num(cargoUSD),
+  const savePayload = {
     usdToUzs: num(usdToUzs),
     minOrderQty: Math.max(1, Math.round(num(minOrderQty))),
   };
-  const preview = computeCost(1000, previewSettings);
 
   const handleSave = async () => {
     setSaving(true);
     try {
-      await wholesaleAdminApi.updateSettings(previewSettings);
+      await wholesaleAdminApi.updateSettings(savePayload);
       queryClient.invalidateQueries({ queryKey: ['wholesale'] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       Alert.alert(t('common.success'), t('wsSettings.saved'));
@@ -128,30 +116,6 @@ export default function WholesaleSettingsScreen() {
               ]}
             >
               <Field
-                icon={<Percent size={18} color={colors.primary} />}
-                label={t('wsSettings.customsPercent')}
-                value={customsPercent}
-                onChangeText={setCustomsPercent}
-                suffix="%"
-                colors={colors}
-              />
-              <Field
-                icon={<Smartphone size={18} color={colors.info} />}
-                label={t('wsSettings.imei')}
-                value={imeiUSD}
-                onChangeText={setImeiUSD}
-                prefix="$"
-                colors={colors}
-              />
-              <Field
-                icon={<Truck size={18} color={colors.warning} />}
-                label={t('wsSettings.cargo')}
-                value={cargoUSD}
-                onChangeText={setCargoUSD}
-                prefix="$"
-                colors={colors}
-              />
-              <Field
                 icon={<DollarSign size={18} color={colors.success} />}
                 label={t('wsSettings.rate')}
                 value={usdToUzs}
@@ -170,25 +134,17 @@ export default function WholesaleSettingsScreen() {
               />
             </Animated.View>
 
-            {/* Namuna hisob */}
+            {/* Izoh: rastamojka har mahsulotga alohida */}
             <Animated.View
               entering={FadeInDown.duration(300).delay(80)}
               style={[
-                styles.previewCard,
-                { backgroundColor: colors.primary + '0D', borderColor: colors.primary + '30' },
+                styles.noteCard,
+                { backgroundColor: colors.info + '0D', borderColor: colors.info + '30' },
               ]}
             >
-              <Text style={[styles.previewTitle, { color: colors.text }]}>
-                {t('wsSettings.previewTitle')}
-              </Text>
-              <Text style={[styles.previewLine, { color: colors.textSecondary }]}>
-                $1000 → {t('wholesale.customs')}: ${formatPrice(Math.round(preview.customs))} +
-                IMEI ${formatPrice(Math.round(preview.imei))} +{' '}
-                {t('wholesale.cargo')}: ${formatPrice(Math.round(preview.cargo))}
-              </Text>
-              <Text style={[styles.previewTotal, { color: colors.primary }]}>
-                = ${formatPrice(Math.round(preview.totalUSD))} ≈{' '}
-                {formatPrice(Math.round(preview.totalUZS))} {t('common.sum')}
+              <Info size={18} color={colors.info} />
+              <Text style={[styles.noteText, { color: colors.textSecondary }]}>
+                {t('wsSettings.extraNote')}
               </Text>
             </Animated.View>
 
@@ -344,27 +300,18 @@ const styles = StyleSheet.create({
     padding: 0,
     fontVariant: ['tabular-nums'],
   },
-  previewCard: {
+  noteCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: Spacing.md,
     borderRadius: Radius.xl,
     borderWidth: 1,
     padding: Spacing.lg,
     marginBottom: Spacing.lg,
-    gap: 4,
   },
-  previewTitle: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.bold,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  previewLine: {
+  noteText: {
+    flex: 1,
     fontSize: FontSize.sm,
     lineHeight: 20,
-  },
-  previewTotal: {
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.heavy,
-    marginTop: 2,
-    fontVariant: ['tabular-nums'],
   },
 });

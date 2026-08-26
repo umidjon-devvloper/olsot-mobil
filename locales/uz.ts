@@ -368,14 +368,11 @@ export default {
   // Ulgurji xarajat sozlamalari (super_admin)
   wsSettings: {
     title: 'Xarajat sozlamalari',
-    subtitle: 'Bojxona, IMEI, kargo va valyuta kursi',
-    customsPercent: 'Bojxona (narxdan %)',
-    imei: 'IMEI xarajati',
-    cargo: 'Yo\'l kira (kargo)',
+    subtitle: 'Valyuta kursi va minimal buyurtma',
     rate: 'USD kursi (1$)',
     minOrder: 'Minimal buyurtma (jami)',
     pcs: 'dona',
-    previewTitle: 'Namuna hisob',
+    extraNote: 'Rastamojka + IMEI + kargo har bir mahsulot uchun alohida kiritiladi — «Mahsulotlar» bo\'limida offerni tahrirlaganda.',
     saved: 'Sozlamalar saqlandi',
   },
 

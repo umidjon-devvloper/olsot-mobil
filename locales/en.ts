@@ -342,14 +342,11 @@ export default {
   // Wholesale cost settings (super admin)
   wsSettings: {
     title: 'Cost settings',
-    subtitle: 'Customs, IMEI, cargo and exchange rate',
-    customsPercent: 'Customs (% of price)',
-    imei: 'IMEI',
-    cargo: 'Shipping (cargo)',
+    subtitle: 'Exchange rate and minimum order',
     rate: 'USD rate (1$)',
     minOrder: 'Minimum order (total)',
     pcs: 'pcs',
-    previewTitle: 'Sample calculation',
+    extraNote: 'Customs + IMEI + cargo are set separately for each product — when editing an offer in the "Products" section.',
     saved: 'Settings saved',
   },
 
