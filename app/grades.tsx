@@ -117,6 +117,13 @@ export default function GradesScreen() {
             </Text>
           </View>
 
+          <View style={[styles.scopeBox, { backgroundColor: colors.primary }]}>
+            <ShieldCheck size={16} color="#FFFFFF" />
+            <Text style={styles.scopeText}>
+              {t('grades.warrantyScope')}
+            </Text>
+          </View>
+
           <Text style={[styles.warrantyGuaranteed, { color: colors.text }]}>
             {t('grades.warrantyGuaranteed')}:
           </Text>
@@ -270,6 +277,23 @@ const styles = StyleSheet.create({
     fontSize: FontSize.lg,
     fontWeight: FontWeight.heavy,
     letterSpacing: -0.3,
+  },
+  scopeBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    borderRadius: Radius.lg,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: Spacing.md,
+    marginTop: Spacing.xs,
+    marginBottom: Spacing.xs,
+  },
+  scopeText: {
+    flex: 1,
+    color: '#FFFFFF',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
+    lineHeight: 19,
   },
   warrantyGuaranteed: {
     fontSize: FontSize.base,
