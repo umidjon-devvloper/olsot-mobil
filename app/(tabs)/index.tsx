@@ -30,8 +30,10 @@ import { useTheme } from '../../hooks/useTheme';
 import { useAuthStore } from '../../store/authStore';
 import { useWholesaleCart } from '../../store/wholesaleCartStore';
 import { wholesaleApi } from '../../services/wholesaleApi';
-import { WholesaleGridCard } from '../../components/wholesale/WholesaleGridCard';
-import { Loader } from '../../components/ui/Loader';
+import {
+  WholesaleGridCard,
+  WholesaleGridCardSkeleton,
+} from '../../components/wholesale/WholesaleGridCard';
 import { Spacing, FontSize, FontWeight, Radius, Shadows } from '../../constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
@@ -63,9 +65,40 @@ export default function HomeScreen() {
   }, [refetchWholesale]);
 
   if (isLoading) {
+    const sk = (w: any, h: number, r = 8) => (
+      <View style={{ width: w, height: h, borderRadius: r, backgroundColor: colors.surfaceMuted }} />
+    );
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-        <Loader fullScreen />
+      <SafeAreaView edges={['top']} style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            {sk(70, 12)}
+            <View style={{ height: 8 }} />
+            {sk(150, 22)}
+          </View>
+          <View style={styles.headerActions}>
+            {sk(44, 44, 14)}
+            {sk(44, 44, 14)}
+            {sk(44, 44, 14)}
+          </View>
+        </View>
+        <View style={{ marginHorizontal: Spacing.xl }}>{sk('100%', 52, Radius.xl)}</View>
+        <View style={[styles.shortcutsRow]}>
+          {sk('31%', 92, Radius.xl)}
+          {sk('31%', 92, Radius.xl)}
+          {sk('31%', 92, Radius.xl)}
+        </View>
+        <View style={{ marginHorizontal: Spacing.xl, marginTop: Spacing.lg }}>
+          {sk('100%', 100, Radius['2xl'])}
+        </View>
+        <View style={{ paddingHorizontal: Spacing.xl, marginTop: Spacing['2xl'], marginBottom: Spacing.lg }}>
+          {sk(180, 22)}
+        </View>
+        <View style={styles.grid}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <WholesaleGridCardSkeleton key={i} colors={colors} width={CARD_WIDTH} />
+          ))}
+        </View>
       </SafeAreaView>
     );
   }

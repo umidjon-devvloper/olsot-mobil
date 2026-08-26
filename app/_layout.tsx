@@ -1,94 +1,56 @@
 import 'react-native-gesture-handler';
 import React, { useEffect, useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  withSpring,
+  withDelay,
+  runOnJS,
+} from 'react-native-reanimated';
 
 import { useAuthStore } from '../store/authStore';
 import { useThemeStore } from '../store/themeStore';
 import { useWholesaleCart } from '../store/wholesaleCartStore';
 import { initI18n } from '../locales';
-import { Config } from '../constants/config';
 import { AccountBlockedModal } from '../components/ui/AccountBlockedModal';
+import { OlSotLogo } from '../components/ui/OlSotLogo';
 
-/**
- * Expo SDK 54 - Root Layout
- *
- * SDK 54 dagi muhim o'zgarishlar:
- * - React 19.1 + React Native 0.81
- * - Reanimated v4 (worklets bilan)
- * - Edge-to-edge avtomatik (Android 16+ majburiy)
- * - Expo Router v6
- */
-
-// Splash screen avto-yashirilishini oldini olish
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-// React Query client
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 2,
-      staleTime: 1000 * 60 * 5, // 5 daqiqa
+      staleTime: 1000 * 60 * 5,
       refetchOnWindowFocus: false,
     },
   },
 });
 
 /**
- * Auth navigation guard
- * Token'ga qarab to'g'ri sahifaga yo'naltirish
+ * Navigatsiya guard — login majburiy emas, onboarding yo'q.
+ * Login bo'lgan foydalanuvchi auth ekranidan tabs'ga o'tadi.
  */
 function useProtectedRoute() {
   const segments = useSegments();
   const router = useRouter();
   const { user, isInitialized } = useAuthStore();
-  const [onboardingCompleted, setOnboardingCompleted] = useState<boolean | null>(null);
-
-  // Onboarding status ini kuzatish - har safar screen focus bo'lganda
-  useEffect(() => {
-    const checkOnboarding = async () => {
-      const value = await AsyncStorage.getItem(Config.STORAGE.ONBOARDING);
-      setOnboardingCompleted(value === 'true');
-    };
-    
-    checkOnboarding();
-    
-    // Har 300ms da tekshirish (onboarding tugagani bilish uchun)
-    const interval = setInterval(checkOnboarding, 300);
-    
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
-    if (!isInitialized || onboardingCompleted === null) return;
-
+    if (!isInitialized) return;
     const inAuthGroup = segments[0] === '(auth)';
-    const inOnboarding = segments[0] === 'onboarding';
-
-    // Onboarding ko'rilmagan - faqat onboarding da bo'lmasa redirect
-    if (!onboardingCompleted && !inOnboarding) {
-      router.replace('/onboarding');
-      return;
-    }
-
-    // Onboarding ko'rilgan va user yo'q - tabs ga redirect (login majburiy emas)
-    // Faqat hozirgi route onboarding bo'lsa
-    if (onboardingCompleted && !user && inOnboarding) {
+    if (user && inAuthGroup) {
       router.replace('/(tabs)');
-      return;
     }
-
-    // Login bo'lgan - tabs ga redirect
-    if (user && (inAuthGroup || inOnboarding)) {
-      router.replace('/(tabs)');
-      return;
-    }
-  }, [user, isInitialized, segments, onboardingCompleted]);
+  }, [user, isInitialized, segments]);
 }
 
 function RootLayoutNav() {
@@ -105,7 +67,6 @@ function RootLayoutNav() {
           contentStyle: { backgroundColor: 'transparent' },
         }}
       >
-        <Stack.Screen name="onboarding" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="notifications" />
@@ -121,10 +82,7 @@ function RootLayoutNav() {
         <Stack.Screen name="users-admin" />
         <Stack.Screen
           name="product/[id]"
-          options={{
-            animation: 'slide_from_bottom',
-            presentation: 'modal',
-          }}
+          options={{ animation: 'slide_from_bottom', presentation: 'modal' }}
         />
       </Stack>
       <AccountBlockedModal />
@@ -132,8 +90,46 @@ function RootLayoutNav() {
   );
 }
 
+/**
+ * Ilova ochilganda ko'rsatiladigan animatsiyali logo intro.
+ * Logo kattalashib paydo bo'ladi, ushlab turadi, keyin yo'qoladi.
+ */
+function AnimatedSplash({ onDone }: { onDone: () => void }) {
+  const cover = useSharedValue(1);
+  const scale = useSharedValue(0.6);
+  const logoOpacity = useSharedValue(0);
+  const translateY = useSharedValue(12);
+
+  useEffect(() => {
+    logoOpacity.value = withTiming(1, { duration: 450 });
+    translateY.value = withSpring(0, { damping: 13, stiffness: 120 });
+    scale.value = withSpring(1, { damping: 11, stiffness: 110 });
+    cover.value = withDelay(
+      1500,
+      withTiming(0, { duration: 450 }, (fin) => {
+        if (fin) runOnJS(onDone)();
+      })
+    );
+  }, []);
+
+  const coverStyle = useAnimatedStyle(() => ({ opacity: cover.value }));
+  const logoStyle = useAnimatedStyle(() => ({
+    opacity: logoOpacity.value,
+    transform: [{ scale: scale.value }, { translateY: translateY.value }],
+  }));
+
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, styles.splash, coverStyle]} pointerEvents="none">
+      <Animated.View style={logoStyle}>
+        <OlSotLogo size={150} />
+      </Animated.View>
+    </Animated.View>
+  );
+}
+
 export default function RootLayout() {
   const [ready, setReady] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
   const initAuth = useAuthStore((s) => s.initialize);
   const initTheme = useThemeStore((s) => s.initialize);
 
@@ -157,7 +153,7 @@ export default function RootLayout() {
   }, []);
 
   if (!ready) {
-    return null; // Splash ko'rinib turadi
+    return null;
   }
 
   return (
@@ -165,8 +161,18 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <RootLayoutNav />
+          {!splashDone && <AnimatedSplash onDone={() => setSplashDone(true)} />}
         </QueryClientProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  splash: {
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 999,
+  },
+});
