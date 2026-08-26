@@ -82,7 +82,7 @@ export default {
   tabs: {
     home: 'Asosiy',
     categories: 'Kategoriyalar',
-    wholesale: 'Ulgurji',
+    wholesale: 'Optom',
     favorites: 'Sevimlilar',
     profile: 'Profil',
     ai: 'AI Yordamchi',
@@ -285,9 +285,9 @@ export default {
 
   // Ulgurji (Dubaydan)
   wholesale: {
-    title: 'Ulgurji buyurtma',
+    title: 'Optom buyurtma',
     subtitle: 'Dubaydan — sotuvchilar uchun',
-    homeTitle: 'Ulgurji · Dubaydan',
+    homeTitle: 'Optom · Dubaydan',
     searchPlaceholder: 'Model yoki brend bo\'yicha qidirish',
     empty: 'Mahsulotlar topilmadi',
     add: 'Qo\'shish',
@@ -337,7 +337,7 @@ export default {
 
   // Ulgurji admin (mahsulot boshqaruvi)
   wsAdmin: {
-    title: 'Ulgurji boshqaruv',
+    title: 'Optom boshqaruv',
     subtitle: 'Mahsulotlarni qo\'shish va tahrirlash',
     noAccess: 'Sizda admin huquqi yo\'q',
     empty: 'Hozircha mahsulot yo\'q. Qo\'shish uchun + tugmasini bosing.',
