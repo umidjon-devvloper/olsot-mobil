@@ -20,10 +20,22 @@ import { useTheme } from '../../hooks/useTheme';
 import { useAuthStore } from '../../store/authStore';
 import { useWholesaleCart } from '../../store/wholesaleCartStore';
 import { wholesaleApi } from '../../services/wholesaleApi';
-import { Loader } from '../../components/ui/Loader';
 import { EmptyState } from '../../components/ui/EmptyState';
-import { WholesaleGridCard } from '../../components/wholesale/WholesaleGridCard';
+import {
+  WholesaleGridCard,
+  WholesaleGridCardSkeleton,
+} from '../../components/wholesale/WholesaleGridCard';
+import { GRADES } from '../../constants/grades';
 import { Spacing, FontSize, FontWeight, Radius } from '../../constants/theme';
+
+// Kondisiya (grad) nomini rangga moslash
+const gradeColorFor = (cond: string): string | undefined => {
+  const c = cond.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const g = GRADES.find(
+    (x) => x.code.toLowerCase().replace(/[^a-z0-9]/g, '') === c
+  );
+  return g?.color;
+};
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CARD_WIDTH = (SCREEN_WIDTH - Spacing.xl * 2 - Spacing.md) / 2;
@@ -39,6 +51,7 @@ export default function CategoriesScreen() {
 
   const [search, setSearch] = useState('');
   const [brand, setBrand] = useState<string | null>(null);
+  const [condition, setCondition] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const { data, isLoading, refetch } = useQuery({
@@ -54,10 +67,21 @@ export default function CategoriesScreen() {
     return Array.from(set);
   }, [products]);
 
+  // Kondisiya (grad) kategoriyalari - offers ichidan
+  const conditions = useMemo(() => {
+    const set = new Set<string>();
+    products.forEach((p) =>
+      (p.offers || []).forEach((o) => o.condition && set.add(o.condition.trim()))
+    );
+    return Array.from(set);
+  }, [products]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return products.filter((p) => {
       if (brand && p.brand !== brand) return false;
+      if (condition && !(p.offers || []).some((o) => o.condition === condition))
+        return false;
       if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
@@ -65,7 +89,7 @@ export default function CategoriesScreen() {
         p.note.toLowerCase().includes(q)
       );
     });
-  }, [products, search, brand]);
+  }, [products, search, brand, condition]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -134,6 +158,28 @@ export default function CategoriesScreen() {
         )}
       </View>
 
+      {/* Kondisiya (grad) filtri */}
+      {conditions.length > 0 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.filterRow}
+          contentContainerStyle={styles.chipsContainer}
+        >
+          <Chip label={t('wholesale.allBrands')} isActive={!condition} onPress={() => setCondition(null)} colors={colors} />
+          {conditions.map((c) => (
+            <Chip
+              key={c}
+              label={c}
+              isActive={condition === c}
+              onPress={() => setCondition((v) => (v === c ? null : c))}
+              colors={colors}
+              activeColor={gradeColorFor(c)}
+            />
+          ))}
+        </ScrollView>
+      )}
+
       {/* Brand filter */}
       {brands.length > 0 && (
         <ScrollView
@@ -156,7 +202,11 @@ export default function CategoriesScreen() {
       )}
 
       {isLoading ? (
-        <Loader fullScreen />
+        <View style={[styles.list, styles.skeletonGrid]}>
+          {Array.from({ length: 8 }).map((_, i) => (
+            <WholesaleGridCardSkeleton key={i} colors={colors} width={CARD_WIDTH} />
+          ))}
+        </View>
       ) : filtered.length === 0 ? (
         <EmptyState
           title={t('common.notFound')}
@@ -198,14 +248,17 @@ const Chip: React.FC<{
   isActive: boolean;
   onPress: () => void;
   colors: any;
-}> = ({ label, isActive, onPress, colors }) => (
+  activeColor?: string;
+}> = ({ label, isActive, onPress, colors, activeColor }) => {
+  const bg = activeColor || colors.primary;
+  return (
   <Pressable
     onPress={onPress}
     style={[
       styles.chip,
       {
-        backgroundColor: isActive ? colors.primary : colors.surface,
-        borderColor: isActive ? colors.primary : colors.border,
+        backgroundColor: isActive ? bg : colors.surface,
+        borderColor: isActive ? bg : colors.border,
       },
     ]}
   >
@@ -216,7 +269,8 @@ const Chip: React.FC<{
       {label}
     </Text>
   </Pressable>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
@@ -303,6 +357,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.lg,
     paddingBottom: 120,
+  },
+  skeletonGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.md,
   },
   row: {
     gap: Spacing.md,

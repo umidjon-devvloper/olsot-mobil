@@ -1,11 +1,56 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Boxes } from 'lucide-react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  useSharedValue,
+  useAnimatedStyle,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { WholesaleProduct } from '../../services/types';
 import { minPriceUSD } from '../../utils/wholesale';
 import { Spacing, FontSize, FontWeight, Radius, Shadows } from '../../constants/theme';
+
+/**
+ * Yuklanish paytida ko'rsatiladigan skeleton kartochka (pulse animatsiyali)
+ */
+export const WholesaleGridCardSkeleton: React.FC<{ colors: any; width: number }> = ({
+  colors,
+  width,
+}) => {
+  const pulse = useSharedValue(0.4);
+  useEffect(() => {
+    pulse.value = withRepeat(withTiming(0.9, { duration: 700 }), -1, true);
+  }, []);
+  const style = useAnimatedStyle(() => ({ opacity: pulse.value }));
+  const bar = (w: any, h: number, mt = 0) => (
+    <View
+      style={{
+        width: w,
+        height: h,
+        borderRadius: 6,
+        marginTop: mt,
+        backgroundColor: colors.surfaceMuted,
+      }}
+    />
+  );
+  return (
+    <Animated.View
+      style={[
+        styles.card,
+        { width, backgroundColor: colors.surface, borderColor: colors.border },
+        style,
+      ]}
+    >
+      <View style={[styles.icon, { backgroundColor: colors.surfaceMuted, marginBottom: Spacing.md }]} />
+      {bar('80%', 14)}
+      {bar('55%', 14, 6)}
+      {bar('40%', 12, 16)}
+    </Animated.View>
+  );
+};
 
 interface Props {
   product: WholesaleProduct;
