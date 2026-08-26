@@ -282,11 +282,11 @@ const styles = StyleSheet.create({
   fieldInputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: 4,
     borderRadius: Radius.md,
     paddingHorizontal: Spacing.md,
     height: 44,
-    minWidth: 110,
+    minWidth: 140,
   },
   affix: {
     fontSize: FontSize.base,
