@@ -24,7 +24,13 @@ import {
   Minus,
   X,
 } from 'lucide-react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, {
+  FadeInDown,
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+  runOnJS,
+} from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
 import { useTheme } from '../hooks/useTheme';
@@ -40,6 +46,9 @@ import {
   Radius,
   Shadows,
 } from '../constants/theme';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const SHEET_OFFSET = 700;
 
 export default function WholesaleCartScreen() {
   const { colors } = useTheme();
@@ -263,6 +272,29 @@ const SubmitModal: React.FC<{
   const [note, setNote] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  // Ochilish/yopilish animatsiyasi: overlay fade, sheet slide
+  const [mounted, setMounted] = useState(false);
+  const backdrop = useSharedValue(0);
+  const translateY = useSharedValue(SHEET_OFFSET);
+
+  React.useEffect(() => {
+    if (visible) {
+      setMounted(true);
+      backdrop.value = withTiming(1, { duration: 250 });
+      translateY.value = withTiming(0, { duration: 320 });
+    } else if (mounted) {
+      backdrop.value = withTiming(0, { duration: 200 });
+      translateY.value = withTiming(SHEET_OFFSET, { duration: 260 }, (fin) => {
+        if (fin) runOnJS(setMounted)(false);
+      });
+    }
+  }, [visible]);
+
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: backdrop.value }));
+  const sheetStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+  }));
+
   React.useEffect(() => {
     if (visible) {
       setPhone(user?.phone || '');
@@ -307,13 +339,18 @@ const SubmitModal: React.FC<{
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.modalOverlay}
       >
-        <Pressable style={styles.modalBackdrop} onPress={onClose} />
-        <View style={[styles.modalSheet, { backgroundColor: colors.background }]}>
+        <AnimatedPressable
+          style={[styles.modalBackdrop, backdropStyle]}
+          onPress={onClose}
+        />
+        <Animated.View
+          style={[styles.modalSheet, sheetStyle, { backgroundColor: colors.background }]}
+        >
           <View style={styles.modalHandle}>
             <View style={[styles.handleBar, { backgroundColor: colors.border }]} />
           </View>
@@ -406,7 +443,7 @@ const SubmitModal: React.FC<{
               style={{ marginTop: Spacing.lg }}
             />
           </ScrollView>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );
