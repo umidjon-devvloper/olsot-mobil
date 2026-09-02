@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, DollarSign, EyeOff, Boxes, Info } from 'lucide-react-native';
+import { ChevronLeft, DollarSign, EyeOff, Boxes, Info, Percent, Smartphone, Truck } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 
@@ -41,6 +41,9 @@ export default function WholesaleSettingsScreen() {
 
   const [usdToUzs, setUsdToUzs] = useState('');
   const [minOrderQty, setMinOrderQty] = useState('');
+  const [customsPercent, setCustomsPercent] = useState('');
+  const [imeiUSD, setImeiUSD] = useState('');
+  const [cargoUSD, setCargoUSD] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -48,6 +51,9 @@ export default function WholesaleSettingsScreen() {
     if (s) {
       setUsdToUzs(String(s.usdToUzs));
       setMinOrderQty(String(s.minOrderQty ?? 4));
+      setCustomsPercent(String(s.customsPercent ?? 18));
+      setImeiUSD(String(s.imeiUSD ?? 14));
+      setCargoUSD(String(s.cargoUSD ?? 7));
     }
   }, [data]);
 
@@ -55,6 +61,9 @@ export default function WholesaleSettingsScreen() {
   const savePayload = {
     usdToUzs: num(usdToUzs),
     minOrderQty: Math.max(1, Math.round(num(minOrderQty))),
+    customsPercent: num(customsPercent),
+    imeiUSD: num(imeiUSD),
+    cargoUSD: num(cargoUSD),
   };
 
   const handleSave = async () => {
@@ -129,6 +138,45 @@ export default function WholesaleSettingsScreen() {
                 value={minOrderQty}
                 onChangeText={setMinOrderQty}
                 suffix={t('wsSettings.pcs')}
+                colors={colors}
+                last
+              />
+            </Animated.View>
+
+            {/* Rastamojka kalkulyatori qiymatlari (alohida standalone kalkulyator) */}
+            <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
+              {t('wsSettings.calcTitle')}
+            </Text>
+            <Animated.View
+              entering={FadeInDown.duration(300).delay(60)}
+              style={[
+                styles.card,
+                { backgroundColor: colors.surface, borderColor: colors.border },
+                Shadows.sm,
+              ]}
+            >
+              <Field
+                icon={<Percent size={18} color={colors.primary} />}
+                label={t('customs.customsDuty')}
+                value={customsPercent}
+                onChangeText={setCustomsPercent}
+                suffix="%"
+                colors={colors}
+              />
+              <Field
+                icon={<Smartphone size={18} color={colors.info} />}
+                label={t('customs.imei')}
+                value={imeiUSD}
+                onChangeText={setImeiUSD}
+                prefix="$"
+                colors={colors}
+              />
+              <Field
+                icon={<Truck size={18} color={colors.warning} />}
+                label={t('customs.cargo')}
+                value={cargoUSD}
+                onChangeText={setCargoUSD}
+                prefix="$"
                 colors={colors}
                 last
               />
@@ -260,6 +308,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: Spacing.lg,
     marginBottom: Spacing.lg,
+  },
+  sectionLabel: {
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: Spacing.sm,
+    marginTop: Spacing.xs,
   },
   fieldRow: {
     flexDirection: 'row',

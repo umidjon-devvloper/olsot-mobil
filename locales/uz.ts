@@ -263,6 +263,8 @@ export default {
     calculate: 'Hisoblash',
     result: 'Natija',
     customsDuty: 'Bojxona boji',
+    imei: 'IMEI xarajati (2 sim)',
+    cargo: 'Yo\'l kira (kargo)',
     excise: 'Aksiz solig\'i',
     vat: 'QQS (12%)',
     serviceFee: 'Xizmat haqi',
@@ -376,6 +378,7 @@ export default {
     minOrder: 'Minimal buyurtma (jami)',
     pcs: 'dona',
     extraNote: 'Rastamojka + IMEI + kargo har bir mahsulot uchun alohida kiritiladi — «Mahsulotlar» bo\'limida offerni tahrirlaganda.',
+    calcTitle: 'Rastamojka kalkulyatori qiymatlari',
     saved: 'Sozlamalar saqlandi',
   },
 

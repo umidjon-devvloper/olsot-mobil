@@ -15,23 +15,22 @@ import { router } from 'expo-router';
 import { ChevronLeft, Calculator, Info } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { useQuery } from '@tanstack/react-query';
+
 import { useTheme } from '../hooks/useTheme';
+import { wholesaleApi } from '../services/wholesaleApi';
 import { Spacing, FontSize, FontWeight, Radius, Shadows } from '../constants/theme';
 import { formatUsd } from '../utils/format';
 
 /**
- * Rastamojka formulasi placeholder:
- * - Customs duty: 0% (telefonlar uchun 2024 dan boshlab)
- * - Excise: 0
- * - VAT (QQS): 12% * (price)
- * - Xizmat haqi (Ol-Sot): $30 flat
- *
- * User keyinroq aniq foizlarni beradi.
+ * Rastamojka kalkulyatori — qiymatlar WholesaleSettings'dan (admin tahrirlaydi):
+ * - Bojxona: customsPercent % (default 18)
+ * - IMEI (2 sim): imeiUSD $ (default 14)
+ * - Yo'l kira (kargo): cargoUSD $ (default 7)
  */
-const CUSTOMS_DUTY_PCT = 0;
-const EXCISE_PCT = 0;
-const VAT_PCT = 12;
-const SERVICE_FEE_USD = 30;
+const DEF_CUSTOMS_PCT = 18;
+const DEF_IMEI_USD = 14;
+const DEF_CARGO_USD = 7;
 
 export default function CustomsCalculatorScreen() {
   const { colors } = useTheme();
@@ -39,17 +38,25 @@ export default function CustomsCalculatorScreen() {
   const [priceStr, setPriceStr] = useState('');
   const [calculated, setCalculated] = useState(false);
 
+  const { data } = useQuery({
+    queryKey: ['wholesale', 'settings'],
+    queryFn: () => wholesaleApi.getSettings(),
+  });
+  const s = data?.settings;
+  const customsPct = s?.customsPercent ?? DEF_CUSTOMS_PCT;
+  const imeiUSD = s?.imeiUSD ?? DEF_IMEI_USD;
+  const cargoUSD = s?.cargoUSD ?? DEF_CARGO_USD;
+
   const price = parseFloat(priceStr) || 0;
 
   const result = useMemo(() => {
     if (!price) return null;
-    const duty = (price * CUSTOMS_DUTY_PCT) / 100;
-    const excise = (price * EXCISE_PCT) / 100;
-    const vat = ((price + duty + excise) * VAT_PCT) / 100;
-    const service = SERVICE_FEE_USD;
-    const total = price + duty + excise + vat + service;
-    return { duty, excise, vat, service, total };
-  }, [price]);
+    const customs = (price * customsPct) / 100;
+    const imei = imeiUSD;
+    const cargo = cargoUSD;
+    const total = price + customs + imei + cargo;
+    return { customs, imei, cargo, total };
+  }, [price, customsPct, imeiUSD, cargoUSD]);
 
   const handleCalculate = () => {
     if (!price) return;
@@ -168,23 +175,18 @@ export default function CustomsCalculatorScreen() {
               </Text>
 
               <ResultRow
-                label={t('customs.customsDuty')}
-                value={`$${formatUsd(result.duty)}`}
+                label={`${t('customs.customsDuty')} (${customsPct}%)`}
+                value={`$${formatUsd(result.customs)}`}
                 colors={colors}
               />
               <ResultRow
-                label={t('customs.excise')}
-                value={`$${formatUsd(result.excise)}`}
+                label={t('customs.imei')}
+                value={`$${formatUsd(result.imei)}`}
                 colors={colors}
               />
               <ResultRow
-                label={t('customs.vat')}
-                value={`$${formatUsd(result.vat)}`}
-                colors={colors}
-              />
-              <ResultRow
-                label={t('customs.serviceFee')}
-                value={`$${formatUsd(result.service)}`}
+                label={t('customs.cargo')}
+                value={`$${formatUsd(result.cargo)}`}
                 colors={colors}
               />
 

@@ -238,6 +238,8 @@ export default {
     calculate: 'Calculate',
     result: 'Result',
     customsDuty: 'Customs duty',
+    imei: 'IMEI (2 sim)',
+    cargo: 'Shipping (cargo)',
     excise: 'Excise tax',
     vat: 'VAT (12%)',
     serviceFee: 'Service fee',
@@ -350,6 +352,7 @@ export default {
     minOrder: 'Minimum order (total)',
     pcs: 'pcs',
     extraNote: 'Customs + IMEI + cargo are set separately for each product — when editing an offer in the "Products" section.',
+    calcTitle: 'Customs calculator values',
     saved: 'Settings saved',
   },
 
