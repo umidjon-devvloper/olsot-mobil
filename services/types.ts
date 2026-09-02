@@ -124,12 +124,20 @@ export interface PaymentMethod {
   enabled: boolean;
 }
 
+export interface GradeText {
+  badge?: string;
+  description?: string;
+  condition?: string;
+  audience?: string;
+}
+
 export interface ServiceSettings {
   gradeFees: { s_plus: number; s1: number; cpo: number; as_is: number };
   deliveryCity: number;
   deliveryRegion: number;
   warranty: { s_plus: string; s1: string; cpo: string; as_is: string };
   paymentMethods: PaymentMethod[];
+  gradeTexts?: { s_plus?: GradeText; s1?: GradeText; cpo?: GradeText; as_is?: GradeText };
 }
 
 export interface WholesaleOrderItem {

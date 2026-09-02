@@ -387,6 +387,12 @@ export default {
     warrantyHint: 'Bo\'sh qoldirilsa, standart matn ko\'rsatiladi.',
     paymentLabel: 'To\'lov usuli nomi',
     addPayment: 'To\'lov usuli qo\'shish',
+    gradeTextsTitle: 'Grad tavsiflari',
+    gradeTextsHint: 'Bo\'sh qoldirilsa, standart matn ko\'rsatiladi.',
+    fBadge: 'Nishon (badge)',
+    fDesc: 'Tavsif',
+    fCond: 'Holati',
+    fAud: 'Kim uchun',
   },
 
   // Foydalanuvchilar (super_admin)

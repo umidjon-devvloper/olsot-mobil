@@ -5,14 +5,31 @@ import { useTranslation } from 'react-i18next';
 import { router } from 'expo-router';
 import { ChevronLeft, ShieldCheck, Check } from 'lucide-react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { useQuery } from '@tanstack/react-query';
 
 import { useTheme } from '../hooks/useTheme';
-import { GRADES } from '../constants/grades';
+import { serviceApi } from '../services/serviceApi';
+import { GRADES, GradeInfo } from '../constants/grades';
 import { Spacing, FontSize, FontWeight, Radius, Shadows } from '../constants/theme';
 
 export default function GradesScreen() {
   const { colors, isDark } = useTheme();
   const { t } = useTranslation();
+
+  const { data } = useQuery({
+    queryKey: ['service', 'settings'],
+    queryFn: () => serviceApi.getSettings(),
+  });
+  const settings = data?.settings;
+
+  // Admin tahrirlagan matn bo'lsa o'shani, aks holda default i18n ni ko'rsatadi
+  const gradeField = (
+    g: GradeInfo,
+    field: 'badge' | 'description' | 'condition' | 'audience'
+  ) => {
+    const custom = settings?.gradeTexts?.[g.key]?.[field];
+    return custom && custom.trim() ? custom : t(`${g.i18nKey}.${field}`);
+  };
 
   return (
     <SafeAreaView
@@ -62,7 +79,7 @@ export default function GradesScreen() {
                 <View style={styles.codeRow}>
                   <Text style={[styles.gradeCode, { color: colors.text }]}>{g.code}</Text>
                   <View style={[styles.badge, { backgroundColor: g.color }]}>
-                    <Text style={styles.badgeText}>{t(`${g.i18nKey}.badge`)}</Text>
+                    <Text style={styles.badgeText}>{gradeField(g, 'badge')}</Text>
                   </View>
                 </View>
                 <Text style={[styles.gradeName, { color: colors.textSecondary }]}>
@@ -72,7 +89,7 @@ export default function GradesScreen() {
             </View>
 
             <Text style={[styles.description, { color: colors.text }]}>
-              {t(`${g.i18nKey}.description`)}
+              {gradeField(g, 'description')}
             </Text>
 
             <View style={[styles.divider, { backgroundColor: colors.border }]} />
@@ -84,7 +101,7 @@ export default function GradesScreen() {
                   {t('grades.conditionLabel')}
                 </Text>
                 <Text style={[styles.infoText, { color: colors.text }]}>
-                  {t(`${g.i18nKey}.condition`)}
+                  {gradeField(g, 'condition')}
                 </Text>
               </View>
             </View>
@@ -96,7 +113,7 @@ export default function GradesScreen() {
                   {t('grades.audienceLabel')}
                 </Text>
                 <Text style={[styles.infoText, { color: colors.text }]}>
-                  {t(`${g.i18nKey}.audience`)}
+                  {gradeField(g, 'audience')}
                 </Text>
               </View>
             </View>

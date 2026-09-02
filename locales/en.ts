@@ -361,6 +361,12 @@ export default {
     warrantyHint: 'If left empty, the default text is shown.',
     paymentLabel: 'Payment method name',
     addPayment: 'Add payment method',
+    gradeTextsTitle: 'Grade descriptions',
+    gradeTextsHint: 'Leave empty to show the default text.',
+    fBadge: 'Badge',
+    fDesc: 'Description',
+    fCond: 'Condition',
+    fAud: 'For whom',
   },
 
   // Users (super admin)

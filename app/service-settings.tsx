@@ -66,6 +66,14 @@ export default function ServiceSettingsScreen() {
     as_is: '',
   });
   const [payments, setPayments] = useState<{ label: string; enabled: boolean }[]>([]);
+  const [gradeTexts, setGradeTexts] = useState<
+    Record<GradeKey, { badge: string; description: string; condition: string; audience: string }>
+  >({
+    s_plus: { badge: '', description: '', condition: '', audience: '' },
+    s1: { badge: '', description: '', condition: '', audience: '' },
+    cpo: { badge: '', description: '', condition: '', audience: '' },
+    as_is: { badge: '', description: '', condition: '', audience: '' },
+  });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -90,6 +98,19 @@ export default function ServiceSettingsScreen() {
         ? s.paymentMethods.map((p) => ({ label: p.label, enabled: p.enabled }))
         : []
     );
+    const gt = s.gradeTexts || {};
+    const pick = (k: GradeKey) => ({
+      badge: gt[k]?.badge || '',
+      description: gt[k]?.description || '',
+      condition: gt[k]?.condition || '',
+      audience: gt[k]?.audience || '',
+    });
+    setGradeTexts({
+      s_plus: pick('s_plus'),
+      s1: pick('s1'),
+      cpo: pick('cpo'),
+      as_is: pick('as_is'),
+    });
   }, [data]);
 
   const num = (v: string) => Number(v.replace(/[^0-9.]/g, '')) || 0;
@@ -108,6 +129,7 @@ export default function ServiceSettingsScreen() {
         deliveryRegion: num(deliveryRegion),
         warranty,
         paymentMethods: payments.filter((p) => p.label.trim()),
+        gradeTexts,
       });
       queryClient.invalidateQueries({ queryKey: ['service', 'settings'] });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -246,6 +268,51 @@ export default function ServiceSettingsScreen() {
                   {t('svcSettings.addPayment')}
                 </Text>
               </Pressable>
+            </Card>
+
+            {/* Grad tavsiflari — matnlarni admin tahrirlaydi */}
+            <Card colors={colors} icon={<ShieldCheck size={20} color={colors.primary} />} title={t('svcSettings.gradeTextsTitle')} delay={220}>
+              {GRADES.map((g) => (
+                <View key={g.key} style={styles.warrantyBlock}>
+                  <View style={[styles.badge, { backgroundColor: g.color, marginBottom: Spacing.sm }]}>
+                    <Text style={styles.badgeText}>{g.code}</Text>
+                  </View>
+                  {(
+                    [
+                      ['badge', 'fBadge'],
+                      ['description', 'fDesc'],
+                      ['condition', 'fCond'],
+                      ['audience', 'fAud'],
+                    ] as const
+                  ).map(([field, labelKey]) => (
+                    <View key={field} style={{ marginBottom: Spacing.sm }}>
+                      <Text style={[styles.fieldLabel, { color: colors.textMuted }]}>
+                        {t(`svcSettings.${labelKey}`)}
+                      </Text>
+                      <TextInput
+                        value={gradeTexts[g.key as GradeKey][field]}
+                        onChangeText={(v) =>
+                          setGradeTexts((p) => ({
+                            ...p,
+                            [g.key]: { ...p[g.key as GradeKey], [field]: v },
+                          }))
+                        }
+                        placeholder={t(`${g.i18nKey}.${field}`)}
+                        placeholderTextColor={colors.textMuted}
+                        multiline={field !== 'badge'}
+                        style={[
+                          styles.textField,
+                          { backgroundColor: colors.surfaceMuted, color: colors.text },
+                          field !== 'badge' && { minHeight: 60, textAlignVertical: 'top' },
+                        ]}
+                      />
+                    </View>
+                  ))}
+                </View>
+              ))}
+              <Text style={[styles.hint, { color: colors.textMuted }]}>
+                {t('svcSettings.gradeTextsHint')}
+              </Text>
             </Card>
 
             <Button title={t('common.save')} onPress={handleSave} loading={saving} fullWidth />
@@ -400,6 +467,7 @@ const styles = StyleSheet.create({
     fontSize: FontSize.base,
   },
   hint: { fontSize: FontSize.xs, marginTop: Spacing.md, lineHeight: 18 },
+  fieldLabel: { fontSize: FontSize.xs, fontWeight: FontWeight.semibold, marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.3 },
   payRow: {
     flexDirection: 'row',
     alignItems: 'center',
