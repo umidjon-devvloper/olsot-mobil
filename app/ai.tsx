@@ -149,8 +149,8 @@ export default function AIScreen() {
 
       {/* Main Content */}
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={0}
         style={styles.keyboardView}
       >
         <ScrollView
@@ -267,7 +267,9 @@ export default function AIScreen() {
             {
               backgroundColor: colors.surface,
               borderColor: colors.border,
-              paddingBottom: Math.max(insets.bottom, Spacing.md),
+              paddingBottom: isKeyboardVisible
+                ? Spacing.md
+                : Math.max(insets.bottom, Spacing.md),
             },
           ]}
         >

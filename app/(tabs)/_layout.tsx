@@ -11,6 +11,8 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
 import { useTheme } from '../../hooks/useTheme';
 import { Spacing, FontSize, FontWeight, Animation } from '../../constants/theme';
 
@@ -20,6 +22,7 @@ import { Spacing, FontSize, FontWeight, Animation } from '../../constants/theme'
 function CustomTabBar({ state, descriptors, navigation }: any) {
   const { colors, isDark } = useTheme();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.tabBarWrapper}>
@@ -33,6 +36,8 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
               ? 'rgba(19, 19, 26, 0.85)'
               : 'rgba(255, 255, 255, 0.85)',
             borderTopColor: colors.tabBarBorder,
+            // Android tizim navigatsiya paneli / iOS home indikatori uchun joy
+            paddingBottom: Math.max(insets.bottom, Spacing.md),
           },
         ]}
       >
