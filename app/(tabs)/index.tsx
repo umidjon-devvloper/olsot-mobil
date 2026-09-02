@@ -35,6 +35,7 @@ import {
   WholesaleGridCardSkeleton,
 } from '../../components/wholesale/WholesaleGridCard';
 import { Spacing, FontSize, FontWeight, Radius, Shadows } from '../../constants/theme';
+import { OlSotLogo } from '../../components/ui/OlSotLogo';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CARD_WIDTH = (SCREEN_WIDTH - Spacing.xl * 2 - Spacing.md) / 2;
@@ -103,7 +104,6 @@ export default function HomeScreen() {
     );
   }
 
-  const greeting = user?.name || t('home.greeting');
   const wholesaleProducts = wholesaleData?.products || [];
 
   return (
@@ -121,12 +121,10 @@ export default function HomeScreen() {
         {/* Header */}
         <Animated.View entering={FadeIn.duration(400)} style={styles.header}>
           <View style={styles.headerLeft}>
-            <Text style={[styles.greetingLabel, { color: colors.textMuted }]}>
-              {t('home.greeting')}
-            </Text>
-            <Text style={[styles.greetingName, { color: colors.text }]}>
-              {greeting} 👋
-            </Text>
+            <View style={styles.brandRow}>
+              <OlSotLogo size={42} showText={false} />
+              <Text style={[styles.brandText, { color: colors.text }]}>OL-SOT</Text>
+            </View>
           </View>
 
           <View style={styles.headerActions}>
@@ -329,6 +327,8 @@ const styles = StyleSheet.create({
   cartDotText: { color: '#FFFFFF', fontSize: 10, fontWeight: FontWeight.heavy },
   greetingLabel: { fontSize: FontSize.sm, fontWeight: FontWeight.medium, marginBottom: 2 },
   greetingName: { fontSize: FontSize['2xl'], fontWeight: FontWeight.heavy, letterSpacing: -0.5 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.xs },
+  brandText: { fontSize: FontSize.xl, fontWeight: FontWeight.heavy, letterSpacing: 1.5 },
   notifBtn: {
     width: 44,
     height: 44,

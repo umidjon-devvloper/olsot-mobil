@@ -45,8 +45,6 @@ export default function ServiceFeesScreen() {
   const gradeFee = (key: string) =>
     settings?.gradeFees?.[key as keyof typeof settings.gradeFees] ??
     DEFAULT_GRADE_FEES[key];
-  const deliveryCity = settings?.deliveryCity ?? 20000;
-  const deliveryRegion = settings?.deliveryRegion ?? 50000;
   const warrantyText = (g: (typeof GRADES)[number]) => {
     const custom = settings?.warranty?.[g.key as keyof typeof settings.warranty];
     return custom && custom.trim() ? custom : t(`${g.i18nKey}.warranty`);
@@ -123,7 +121,7 @@ export default function ServiceFeesScreen() {
                 </Text>
               </View>
               <Text style={[styles.feeValue, { color: colors.primary }]}>
-                {gradeFee(g.key)}%
+                ${gradeFee(g.key)}
               </Text>
             </View>
           ))}
@@ -140,19 +138,15 @@ export default function ServiceFeesScreen() {
             colors={colors}
           />
           <View style={[styles.feeRow, { borderTopColor: colors.border }]}>
-            <Text style={[styles.deliveryLabel, { color: colors.text }]}>
+            <Truck size={18} color={colors.primary} />
+            <Text style={[styles.deliveryLabel, { color: colors.text, flex: 1, marginLeft: Spacing.sm }]}>
               {t('serviceFees.deliveryCity')}
-            </Text>
-            <Text style={[styles.feeValue, { color: colors.primary }]}>
-              {formatPrice(deliveryCity)} {t('common.sum')}
             </Text>
           </View>
           <View style={[styles.feeRow, { borderTopColor: colors.border }]}>
-            <Text style={[styles.deliveryLabel, { color: colors.text }]}>
+            <Truck size={18} color={colors.primary} />
+            <Text style={[styles.deliveryLabel, { color: colors.text, flex: 1, marginLeft: Spacing.sm }]}>
               {t('serviceFees.deliveryRegion')}
-            </Text>
-            <Text style={[styles.feeValue, { color: colors.primary }]}>
-              {formatPrice(deliveryRegion)} {t('common.sum')}
             </Text>
           </View>
         </Animated.View>

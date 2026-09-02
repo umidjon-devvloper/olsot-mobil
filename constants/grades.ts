@@ -7,6 +7,8 @@ export interface GradeInfo {
   color: string;
   gradient: [string, string];
   i18nKey: 'grades.s_plus' | 'grades.s1' | 'grades.cpo' | 'grades.as_is';
+  /** Tovar turi — 'used' (ishlatilgan) yoki 'refurbished' (qayta tiklangan) */
+  type: 'used' | 'refurbished';
 }
 
 export const GRADES: GradeInfo[] = [
@@ -17,6 +19,7 @@ export const GRADES: GradeInfo[] = [
     color: '#10B981',
     gradient: ['#10B981', '#059669'],
     i18nKey: 'grades.s_plus',
+    type: 'used',
   },
   {
     key: 's1',
@@ -25,6 +28,7 @@ export const GRADES: GradeInfo[] = [
     color: '#3B82F6',
     gradient: ['#3B82F6', '#2563EB'],
     i18nKey: 'grades.s1',
+    type: 'used',
   },
   {
     key: 'cpo',
@@ -33,6 +37,7 @@ export const GRADES: GradeInfo[] = [
     color: '#8B5CF6',
     gradient: ['#8B5CF6', '#7C3AED'],
     i18nKey: 'grades.cpo',
+    type: 'refurbished',
   },
   {
     key: 'as_is',
@@ -41,6 +46,7 @@ export const GRADES: GradeInfo[] = [
     color: '#F59E0B',
     gradient: ['#F59E0B', '#D97706'],
     i18nKey: 'grades.as_is',
+    type: 'used',
   },
 ];
 

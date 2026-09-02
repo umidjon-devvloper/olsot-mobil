@@ -163,7 +163,7 @@ export default function ServiceSettingsScreen() {
                       style={[styles.inlineInput, { color: colors.text }]}
                       selectTextOnFocus
                     />
-                    <Text style={[styles.affix, { color: colors.textMuted }]}>%</Text>
+                    <Text style={[styles.affix, { color: colors.textMuted }]}>$</Text>
                   </View>
                 </View>
               ))}

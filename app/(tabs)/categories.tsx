@@ -67,14 +67,8 @@ export default function CategoriesScreen() {
     return Array.from(set);
   }, [products]);
 
-  // Kondisiya (grad) kategoriyalari - offers ichidan
-  const conditions = useMemo(() => {
-    const set = new Set<string>();
-    products.forEach((p) =>
-      (p.offers || []).forEach((o) => o.condition && set.add(o.condition.trim()))
-    );
-    return Array.from(set);
-  }, [products]);
+  // Grad kategoriyalari — barcha 4 daraja doimo ko'rsatiladi (S+, S1, CPO, AS-IS)
+  const conditions = GRADES.map((g) => g.code);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -167,14 +161,14 @@ export default function CategoriesScreen() {
           contentContainerStyle={styles.chipsContainer}
         >
           <Chip label={t('wholesale.allBrands')} isActive={!condition} onPress={() => setCondition(null)} colors={colors} />
-          {conditions.map((c) => (
+          {GRADES.map((g) => (
             <Chip
-              key={c}
-              label={c}
-              isActive={condition === c}
-              onPress={() => setCondition((v) => (v === c ? null : c))}
+              key={g.code}
+              label={`${g.code} · ${t(g.type === 'refurbished' ? 'grades.typeRefurbished' : 'grades.typeUsed')}`}
+              isActive={condition === g.code}
+              onPress={() => setCondition((v) => (v === g.code ? null : g.code))}
               colors={colors}
-              activeColor={gradeColorFor(c)}
+              activeColor={g.color}
             />
           ))}
         </ScrollView>
