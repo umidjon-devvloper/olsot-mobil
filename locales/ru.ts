@@ -357,6 +357,16 @@ export default {
   },
 
   // Настройки услуг (супер-админ)
+  cargo: {
+    title: 'Цены на карго',
+    subtitle: 'Стоимость доставки по моделям iPhone',
+    searchPlaceholder: 'Поиск модели...',
+    empty: 'Цены не найдены',
+    model: 'Модель',
+    storage: 'Память',
+    price: 'Цена',
+  },
+
   svcSettings: {
     title: 'Настройки услуг',
     subtitle: 'Тариф, доставка, гарантия, оплата',

@@ -74,6 +74,7 @@ function RootLayoutNav() {
         <Stack.Screen name="grades" />
         <Stack.Screen name="customs-calculator" />
         <Stack.Screen name="service-fees" />
+        <Stack.Screen name="cargo-prices" />
         <Stack.Screen name="service-settings" />
         <Stack.Screen name="wholesale" />
         <Stack.Screen name="wholesale-product" />

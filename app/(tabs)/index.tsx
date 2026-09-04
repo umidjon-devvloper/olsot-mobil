@@ -21,6 +21,7 @@ import {
   Award,
   Calculator,
   Wallet,
+  Truck,
   ShoppingCart,
 } from 'lucide-react-native';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
@@ -195,6 +196,13 @@ export default function HomeScreen() {
               onPress={() => router.push('/service-fees')}
               colors={colors}
             />
+            <ShortcutCard
+              icon={<Truck size={20} color="#8B5CF6" />}
+              label={t('cargo.title')}
+              color="#8B5CF6"
+              onPress={() => router.push('/cargo-prices')}
+              colors={colors}
+            />
           </View>
         </Animated.View>
 
@@ -351,12 +359,14 @@ const styles = StyleSheet.create({
   searchText: { fontSize: FontSize.md, fontWeight: FontWeight.medium },
   shortcutsRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: Spacing.md,
     paddingHorizontal: Spacing.xl,
     marginTop: Spacing.xl,
   },
   shortcutCard: {
-    flex: 1,
+    flexBasis: '47%',
+    flexGrow: 1,
     borderRadius: Radius.xl,
     borderWidth: 1,
     padding: Spacing.md,

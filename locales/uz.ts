@@ -383,6 +383,16 @@ export default {
   },
 
   // Xizmat haqi sozlamalari (super_admin)
+  cargo: {
+    title: 'Cargo narxlari',
+    subtitle: 'iPhone modellari bo\'yicha yo\'l kira',
+    searchPlaceholder: 'Model qidirish...',
+    empty: 'Narx topilmadi',
+    model: 'Model',
+    storage: 'Xotira',
+    price: 'Narx',
+  },
+
   svcSettings: {
     title: 'Xizmat sozlamalari',
     subtitle: 'Grad haqi, yetkazish, kafolat, to\'lov',

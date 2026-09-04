@@ -119,6 +119,15 @@ export interface WholesaleSettings {
   minOrderQty: number;
 }
 
+export interface CargoPrice {
+  _id?: string;
+  name: string;
+  storage: string;
+  priceUSD: number;
+  order?: number;
+  isActive?: boolean;
+}
+
 export interface PaymentMethod {
   label: string;
   enabled: boolean;

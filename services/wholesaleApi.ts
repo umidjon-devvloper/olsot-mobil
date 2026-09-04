@@ -5,6 +5,7 @@ import {
   WholesaleOrderItem,
   WholesaleOffer,
   WholesaleSettings,
+  CargoPrice,
 } from './types';
 
 interface CreateOrderPayload {
@@ -38,6 +39,14 @@ export const wholesaleApi = {
    */
   createOrder: async (payload: CreateOrderPayload): Promise<{ order: WholesaleOrder }> => {
     const response: any = await api.post('/wholesale/orders', payload);
+    return response.data;
+  },
+
+  /**
+   * iPhone cargo narxlari ro'yxati
+   */
+  getCargoPrices: async (): Promise<{ items: CargoPrice[] }> => {
+    const response: any = await api.get('/wholesale/cargo');
     return response.data;
   },
 };
@@ -92,6 +101,16 @@ export const wholesaleAdminApi = {
     payload: Partial<WholesaleSettings>
   ): Promise<{ settings: WholesaleSettings }> => {
     const response: any = await api.patch('/wholesale/manage/settings', payload);
+    return response.data;
+  },
+
+  /**
+   * Cargo narxlarini to'liq yangilash (super_admin)
+   */
+  updateCargoPrices: async (
+    items: CargoPrice[]
+  ): Promise<{ items: CargoPrice[] }> => {
+    const response: any = await api.patch('/wholesale/manage/cargo', { items });
     return response.data;
   },
 };

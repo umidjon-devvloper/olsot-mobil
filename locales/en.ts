@@ -357,6 +357,16 @@ export default {
   },
 
   // Service settings (super admin)
+  cargo: {
+    title: 'Cargo prices',
+    subtitle: 'Shipping cost by iPhone model',
+    searchPlaceholder: 'Search model...',
+    empty: 'No prices found',
+    model: 'Model',
+    storage: 'Storage',
+    price: 'Price',
+  },
+
   svcSettings: {
     title: 'Service settings',
     subtitle: 'Fees, delivery, warranty, payment',
