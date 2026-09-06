@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
 import { Boxes } from 'lucide-react-native';
 import Animated, {
   FadeIn,
@@ -94,9 +94,17 @@ export const WholesaleGridCard: React.FC<Props> = ({
         ]}
       >
         <View style={styles.topRow}>
-          <View style={[styles.icon, { backgroundColor: colors.primary + '18' }]}>
-            <Boxes size={20} color={colors.primary} />
-          </View>
+          {product.image ? (
+            <Image
+              source={{ uri: product.image }}
+              style={[styles.imageBox, { backgroundColor: colors.surfaceMuted }]}
+              resizeMode="cover"
+            />
+          ) : (
+            <View style={[styles.icon, { backgroundColor: colors.primary + '18' }]}>
+              <Boxes size={20} color={colors.primary} />
+            </View>
+          )}
           {active && (
             <View style={[styles.qtyBadge, { backgroundColor: colors.primary }]}>
               <Text style={styles.qtyBadgeText}>{cartQty}</Text>
@@ -151,6 +159,11 @@ const styles = StyleSheet.create({
     borderRadius: Radius.md,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  imageBox: {
+    width: 52,
+    height: 52,
+    borderRadius: Radius.md,
   },
   qtyBadge: {
     minWidth: 28,

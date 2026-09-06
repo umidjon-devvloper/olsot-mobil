@@ -6,6 +6,7 @@ import {
   Pressable,
   ScrollView,
   TextInput,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -140,6 +141,16 @@ export default function WholesaleProductScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
+        {!!product.image && (
+          <Animated.View entering={FadeInDown.duration(300)}>
+            <Image
+              source={{ uri: product.image }}
+              style={[styles.heroImage, { backgroundColor: colors.surfaceMuted }]}
+              resizeMode="cover"
+            />
+          </Animated.View>
+        )}
+
         {/* KANAL NARXLARI */}
         {offers.length > 0 && (
           <Animated.View
@@ -465,6 +476,12 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: Spacing.xl,
     paddingTop: Spacing.sm,
+  },
+  heroImage: {
+    width: '100%',
+    height: 220,
+    borderRadius: Radius['2xl'],
+    marginBottom: Spacing.lg,
   },
   card: {
     borderRadius: Radius['2xl'],

@@ -55,6 +55,7 @@ interface AdminProductPayload {
   name: string;
   brand?: string;
   note?: string;
+  image?: string;
   priceUSD?: number | null;
   offers?: WholesaleOffer[];
   order?: number;

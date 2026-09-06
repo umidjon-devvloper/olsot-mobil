@@ -12,6 +12,8 @@ import {
   ScrollView,
   Alert,
   Switch,
+  Image,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +30,7 @@ import {
   Users as UsersIcon,
   SlidersHorizontal,
   Trash,
+  ImagePlus,
 } from 'lucide-react-native';
 import Animated, {
   FadeIn,
@@ -37,10 +40,12 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
+import * as ImagePicker from 'expo-image-picker';
 
 import { useTheme } from '../hooks/useTheme';
 import { useAuthStore } from '../store/authStore';
 import { wholesaleAdminApi } from '../services/wholesaleApi';
+import { uploadApi } from '../services/uploadApi';
 import { WholesaleProduct } from '../services/types';
 import { Button } from '../components/ui/Button';
 import { minPriceUSD } from '../utils/wholesale';
@@ -318,6 +323,8 @@ const ProductEditor: React.FC<{
   const [name, setName] = useState('');
   const [brand, setBrand] = useState('');
   const [note, setNote] = useState('');
+  const [image, setImage] = useState('');
+  const [uploading, setUploading] = useState(false);
   const [isActive, setIsActive] = useState(true);
   const [offers, setOffers] = useState<
     { condition: string; variant: string; price: string; extra: string }[]
@@ -329,6 +336,7 @@ const ProductEditor: React.FC<{
       setName(product?.name || '');
       setBrand(product?.brand || '');
       setNote(product?.note || '');
+      setImage(product?.image || '');
       setIsActive(product?.isActive ?? true);
       const initial =
         product?.offers && product.offers.length > 0
@@ -363,6 +371,31 @@ const ProductEditor: React.FC<{
   const removeOffer = (idx: number) =>
     setOffers((prev) => prev.filter((_, i) => i !== idx));
 
+  const pickImage = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert(t('common.error'), t('wsAdmin.imagePermission'));
+      return;
+    }
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      quality: 0.7,
+      allowsEditing: true,
+      aspect: [1, 1],
+    });
+    if (res.canceled || !res.assets?.[0]?.uri) return;
+    setUploading(true);
+    try {
+      const { url } = await uploadApi.uploadImage(res.assets[0].uri);
+      setImage(url);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (e: any) {
+      Alert.alert(t('common.error'), e?.message || t('errors.unknown'));
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSave = async () => {
     if (!name.trim()) {
       Alert.alert(t('common.error'), t('wsAdmin.nameRequired'));
@@ -388,6 +421,7 @@ const ProductEditor: React.FC<{
         name: name.trim(),
         brand: brand.trim(),
         note: note.trim(),
+        image: image.trim(),
         priceUSD: null,
         offers: cleanOffers,
         isActive,
@@ -432,6 +466,36 @@ const ProductEditor: React.FC<{
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ paddingBottom: Spacing.xl }}
           >
+            {/* Rasm */}
+            <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>
+              {t('wsAdmin.imageLabel')}
+            </Text>
+            <Pressable
+              onPress={pickImage}
+              disabled={uploading}
+              style={[styles.imgPicker, { borderColor: colors.border, backgroundColor: colors.surfaceMuted }]}
+            >
+              {uploading ? (
+                <ActivityIndicator color={colors.primary} />
+              ) : image ? (
+                <Image source={{ uri: image }} style={styles.imgPreview} resizeMode="cover" />
+              ) : (
+                <View style={styles.imgPlaceholder}>
+                  <ImagePlus size={26} color={colors.textMuted} />
+                  <Text style={[styles.imgHint, { color: colors.textMuted }]}>
+                    {t('wsAdmin.imageAdd')}
+                  </Text>
+                </View>
+              )}
+            </Pressable>
+            {!!image && !uploading && (
+              <Pressable onPress={() => setImage('')} hitSlop={8} style={styles.imgRemove}>
+                <Text style={{ color: colors.danger, fontWeight: FontWeight.semibold, fontSize: FontSize.sm }}>
+                  {t('wsAdmin.imageRemove')}
+                </Text>
+              </Pressable>
+            )}
+
             <Field
               label={t('wsAdmin.nameLabel') + ' *'}
               value={name}
@@ -750,6 +814,32 @@ const styles = StyleSheet.create({
     fontWeight: FontWeight.semibold,
     marginBottom: Spacing.sm,
     marginTop: Spacing.sm,
+  },
+  imgPicker: {
+    height: 120,
+    borderRadius: Radius.xl,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  imgPreview: {
+    width: '100%',
+    height: '100%',
+  },
+  imgPlaceholder: {
+    alignItems: 'center',
+    gap: 6,
+  },
+  imgHint: {
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.medium,
+  },
+  imgRemove: {
+    alignSelf: 'flex-start',
+    marginTop: Spacing.xs,
+    paddingVertical: 4,
   },
   field: {
     borderWidth: 1,
