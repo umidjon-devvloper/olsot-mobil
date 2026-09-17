@@ -122,10 +122,7 @@ export default function HomeScreen() {
         {/* Header */}
         <Animated.View entering={FadeIn.duration(400)} style={styles.header}>
           <View style={styles.headerLeft}>
-            <View style={styles.brandRow}>
-              <OlSotLogo size={42} showText={false} />
-              <Text style={[styles.brandText, { color: colors.text }]}>OL-SOT</Text>
-            </View>
+            <OlSotLogo size={40} showText textColor={colors.text} />
           </View>
 
           <View style={styles.headerActions}>
