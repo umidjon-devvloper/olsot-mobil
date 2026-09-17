@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { Phone, Lock, User, ArrowRight, ArrowLeft } from 'lucide-react-native';
+import { Phone, Lock, User, ArrowRight, ArrowLeft, Check } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 import { useTheme } from '../../hooks/useTheme';
@@ -35,8 +35,15 @@ export default function RegisterScreen() {
   const [phone, setPhone] = useState('+998');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [market, setMarket] = useState<'dubai_b2b' | 'uzb_b2b' | 'shaxsiy'>('dubai_b2b');
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const PANELS: { key: 'dubai_b2b' | 'uzb_b2b' | 'shaxsiy'; title: string; desc: string }[] = [
+    { key: 'dubai_b2b', title: 'DUBAI B2B', desc: t('auth.panelDubai') },
+    { key: 'uzb_b2b', title: 'UZB B2B', desc: t('auth.panelUzb') },
+    { key: 'shaxsiy', title: t('auth.panelPersonal'), desc: t('auth.panelPersonalDesc') },
+  ];
 
   const handleRegister = async () => {
     setErrors({});
@@ -64,6 +71,7 @@ export default function RegisterScreen() {
         password,
         name: name.trim(),
         language: i18n.language as 'uz' | 'ru' | 'en',
+        market,
       });
     } catch (error: any) {
       Alert.alert(t('common.error'), getApiErrorMessage(error, t));
@@ -120,6 +128,45 @@ export default function RegisterScreen() {
             entering={FadeInDown.duration(500).delay(200)}
             style={styles.form}
           >
+            {/* Panel (market) tanlash */}
+            <View style={styles.panelSection}>
+              <Text style={[styles.panelLabel, { color: colors.text }]}>
+                {t('auth.choosePanel')}
+              </Text>
+              {PANELS.map((p) => {
+                const sel = market === p.key;
+                return (
+                  <Pressable
+                    key={p.key}
+                    onPress={() => setMarket(p.key)}
+                    style={[
+                      styles.panelCard,
+                      {
+                        borderColor: sel ? colors.primary : colors.border,
+                        backgroundColor: sel ? colors.primary + '12' : colors.surface,
+                      },
+                    ]}
+                  >
+                    <View
+                      style={[
+                        styles.panelRadio,
+                        {
+                          borderColor: sel ? colors.primary : colors.border,
+                          backgroundColor: sel ? colors.primary : 'transparent',
+                        },
+                      ]}
+                    >
+                      {sel && <Check size={13} color="#FFFFFF" />}
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.panelTitle, { color: colors.text }]}>{p.title}</Text>
+                      <Text style={[styles.panelDesc, { color: colors.textMuted }]}>{p.desc}</Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+
             <Input
               label={t('auth.name')}
               value={name}
@@ -233,6 +280,38 @@ const styles = StyleSheet.create({
   },
   form: {
     gap: Spacing.lg,
+  },
+  panelSection: {
+    gap: Spacing.sm,
+  },
+  panelLabel: {
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
+    marginBottom: 2,
+  },
+  panelCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    borderWidth: 1.5,
+    borderRadius: Radius.xl,
+    padding: Spacing.md,
+  },
+  panelRadio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  panelTitle: {
+    fontSize: FontSize.base,
+    fontWeight: FontWeight.bold,
+  },
+  panelDesc: {
+    fontSize: FontSize.xs,
+    marginTop: 1,
   },
   bottomText: {
     flexDirection: 'row',

@@ -6,6 +6,7 @@ interface RegisterData {
   password: string;
   name?: string;
   language?: 'uz' | 'ru' | 'en';
+  market?: 'dubai_b2b' | 'uzb_b2b' | 'shaxsiy';
 }
 
 interface LoginData {

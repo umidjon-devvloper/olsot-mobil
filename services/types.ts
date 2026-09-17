@@ -12,12 +12,15 @@ export interface MultiLangText {
   en: string;
 }
 
+export type Market = 'dubai_b2b' | 'uzb_b2b' | 'shaxsiy';
+
 export interface User {
   _id: string;
   phone: string;
   name: string;
   avatar: string;
   role: 'user' | 'admin' | 'super_admin';
+  market?: Market;
   language: Language;
   pushToken?: string | null;
   notificationSettings: {
@@ -105,6 +108,7 @@ export interface WholesaleProduct {
   brand: string;
   note: string;
   image?: string;
+  market?: Market;
   priceUSD: number | null;
   offers: WholesaleOffer[];
   order: number;

@@ -48,7 +48,11 @@ function useProtectedRoute() {
     if (!isInitialized) return;
     const inAuthGroup = segments[0] === '(auth)';
     if (user && inAuthGroup) {
+      // Login qilingan foydalanuvchi auth ekranidан tabs'ga
       router.replace('/(tabs)');
+    } else if (!user && !inAuthGroup) {
+      // Ro'yxatdan o'tmagan — birinchi kirishда register so'raladi
+      router.replace('/(auth)/register');
     }
   }, [user, isInitialized, segments]);
 }

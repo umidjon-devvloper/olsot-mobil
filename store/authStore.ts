@@ -16,7 +16,7 @@ interface AuthState {
 
   // Actions
   initialize: () => Promise<void>;
-  register: (data: { phone: string; password: string; name?: string; language?: any }) => Promise<void>;
+  register: (data: { phone: string; password: string; name?: string; language?: any; market?: any }) => Promise<void>;
   login: (phone: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (user: Partial<User>) => void;

@@ -56,8 +56,8 @@ export default function HomeScreen() {
     refetch: refetchWholesale,
     isLoading,
   } = useQuery({
-    queryKey: ['wholesale', 'products', 'home'],
-    queryFn: () => wholesaleApi.getProducts(6),
+    queryKey: ['wholesale', 'products', 'home', user?.market],
+    queryFn: () => wholesaleApi.getProducts({ limit: 6, market: user?.market }),
   });
 
   const handleRefresh = useCallback(async () => {

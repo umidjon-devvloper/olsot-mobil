@@ -55,8 +55,8 @@ export default function CategoriesScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ['wholesale', 'products'],
-    queryFn: () => wholesaleApi.getProducts(),
+    queryKey: ['wholesale', 'products', user?.market],
+    queryFn: () => wholesaleApi.getProducts({ market: user?.market }),
   });
 
   const products = data?.products || [];

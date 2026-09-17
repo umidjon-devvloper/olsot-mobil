@@ -19,10 +19,12 @@ export const wholesaleApi = {
   /**
    * Ulgurji (Dubaydan) mahsulotlar ro'yxati
    */
-  getProducts: async (limit?: number): Promise<{ products: WholesaleProduct[] }> => {
-    const response: any = await api.get('/wholesale/products', {
-      params: limit ? { limit } : {},
-    });
+  getProducts: async (
+    opts?: number | { limit?: number; market?: string }
+  ): Promise<{ products: WholesaleProduct[] }> => {
+    const params =
+      typeof opts === 'number' ? { limit: opts } : { ...(opts || {}) };
+    const response: any = await api.get('/wholesale/products', { params });
     return response.data;
   },
 
