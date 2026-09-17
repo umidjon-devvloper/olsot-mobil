@@ -46,6 +46,8 @@ export default function HomeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
+  // Shaxsiy xarid (retail) — B2B narsalar (gradlar, rastamojka, cargo, xizmat haqi) ko'rsatilmaydi
+  const isPersonal = user?.market === 'shaxsiy';
   const [refreshing, setRefreshing] = useState(false);
 
   const cartItems = useWholesaleCart((s) => s.items);
@@ -169,39 +171,41 @@ export default function HomeScreen() {
           </Pressable>
         </Animated.View>
 
-        {/* Info shortcuts */}
-        <Animated.View entering={FadeInDown.duration(500).delay(180)}>
-          <View style={styles.shortcutsRow}>
-            <ShortcutCard
-              icon={<Award size={20} color="#10B981" />}
-              label={t('grades.title')}
-              color="#10B981"
-              onPress={() => router.push('/grades')}
-              colors={colors}
-            />
-            <ShortcutCard
-              icon={<Calculator size={20} color="#3B82F6" />}
-              label={t('customs.title')}
-              color="#3B82F6"
-              onPress={() => router.push('/customs-calculator')}
-              colors={colors}
-            />
-            <ShortcutCard
-              icon={<Wallet size={20} color="#F59E0B" />}
-              label={t('serviceFees.title')}
-              color="#F59E0B"
-              onPress={() => router.push('/service-fees')}
-              colors={colors}
-            />
-            <ShortcutCard
-              icon={<Truck size={20} color="#8B5CF6" />}
-              label={t('cargo.title')}
-              color="#8B5CF6"
-              onPress={() => router.push('/cargo-prices')}
-              colors={colors}
-            />
-          </View>
-        </Animated.View>
+        {/* Info shortcuts — faqat B2B panellar uchun (shaxsiy xaridda yashiriladi) */}
+        {!isPersonal && (
+          <Animated.View entering={FadeInDown.duration(500).delay(180)}>
+            <View style={styles.shortcutsRow}>
+              <ShortcutCard
+                icon={<Award size={20} color="#10B981" />}
+                label={t('grades.title')}
+                color="#10B981"
+                onPress={() => router.push('/grades')}
+                colors={colors}
+              />
+              <ShortcutCard
+                icon={<Calculator size={20} color="#3B82F6" />}
+                label={t('customs.title')}
+                color="#3B82F6"
+                onPress={() => router.push('/customs-calculator')}
+                colors={colors}
+              />
+              <ShortcutCard
+                icon={<Wallet size={20} color="#F59E0B" />}
+                label={t('serviceFees.title')}
+                color="#F59E0B"
+                onPress={() => router.push('/service-fees')}
+                colors={colors}
+              />
+              <ShortcutCard
+                icon={<Truck size={20} color="#8B5CF6" />}
+                label={t('cargo.title')}
+                color="#8B5CF6"
+                onPress={() => router.push('/cargo-prices')}
+                colors={colors}
+              />
+            </View>
+          </Animated.View>
+        )}
 
         {/* AI Banner */}
         <Animated.View entering={FadeInDown.duration(500).delay(220)}>
@@ -231,7 +235,7 @@ export default function HomeScreen() {
         {/* Ulgurji (Dubaydan) */}
         <Animated.View entering={FadeInDown.duration(500).delay(300)}>
           <SectionHeader
-            title={t('wholesale.homeTitle')}
+            title={isPersonal ? t('wholesale.homeTitlePersonal') : t('wholesale.homeTitle')}
             onPress={() => router.push('/(tabs)/categories')}
           />
           {wholesaleProducts.length > 0 ? (

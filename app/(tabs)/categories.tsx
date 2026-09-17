@@ -45,6 +45,8 @@ export default function CategoriesScreen() {
   const { t } = useTranslation();
   const user = useAuthStore((s) => s.user);
   const isAdmin = user?.role === 'admin' || user?.role === 'super_admin';
+  // Shaxsiy xarid (retail) — grad filtri (S+/S1/CPO/AS-IS) ko'rsatilmaydi
+  const isPersonal = user?.market === 'shaxsiy';
 
   const items = useWholesaleCart((s) => s.items);
   const distinctCount = Object.values(items).filter((i) => i.quantity > 0).length;
@@ -100,10 +102,10 @@ export default function CategoriesScreen() {
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.title, { color: colors.text }]}>
-            {t('wholesale.title')}
+            {isPersonal ? t('wholesale.titlePersonal') : t('wholesale.title')}
           </Text>
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-            {t('wholesale.subtitle')}
+            {isPersonal ? t('wholesale.subtitlePersonal') : t('wholesale.subtitle')}
           </Text>
         </View>
         {isAdmin && (
@@ -152,8 +154,8 @@ export default function CategoriesScreen() {
         )}
       </View>
 
-      {/* Kondisiya (grad) filtri */}
-      {conditions.length > 0 && (
+      {/* Kondisiya (grad) filtri — shaxsiy xaridда yashiriladi */}
+      {!isPersonal && conditions.length > 0 && (
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
