@@ -81,6 +81,7 @@ export default {
     home: 'Главная',
     categories: 'Категории',
     wholesale: 'Оптом',
+    search: 'Поиск',
     favorites: 'Избранное',
     profile: 'Профиль',
     ai: 'AI Помощник',

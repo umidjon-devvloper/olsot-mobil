@@ -81,6 +81,7 @@ export default {
     home: 'Home',
     categories: 'Categories',
     wholesale: 'Wholesale',
+    search: 'Search',
     favorites: 'Favorites',
     profile: 'Profile',
     ai: 'AI Assistant',

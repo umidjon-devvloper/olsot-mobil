@@ -88,6 +88,7 @@ export default {
     home: 'Asosiy',
     categories: 'Kategoriyalar',
     wholesale: 'Optom',
+    search: 'Qidiruv',
     favorites: 'Sevimlilar',
     profile: 'Profil',
     ai: 'AI Yordamchi',

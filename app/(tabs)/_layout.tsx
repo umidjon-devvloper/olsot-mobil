@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { BlurView } from 'expo-blur';
-import { Home, Boxes, Heart, User, Bell,  } from 'lucide-react-native';
+import { Home, Boxes, Heart, User, Bell, Search } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import Animated, {
   useAnimatedStyle,
@@ -14,6 +14,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '../../hooks/useTheme';
+import { useAuthStore } from '../../store/authStore';
 import { Spacing, FontSize, FontWeight, Animation } from '../../constants/theme';
 
 /**
@@ -135,6 +136,8 @@ const TabBarItem: React.FC<TabBarItemProps> = ({
 
 export default function TabsLayout() {
   const { t } = useTranslation();
+  const user = useAuthStore((s) => s.user);
+  const isPersonal = user?.market === 'shaxsiy';
 
   return (
     <Tabs
@@ -151,8 +154,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="categories"
         options={{
-          title: t('tabs.wholesale'),
-          tabBarIcon: Boxes,
+          title: isPersonal ? t('tabs.search') : t('tabs.wholesale'),
+          tabBarIcon: isPersonal ? Search : Boxes,
         }}
       />
       
